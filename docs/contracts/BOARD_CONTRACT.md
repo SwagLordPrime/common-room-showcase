@@ -36,9 +36,9 @@ Review kind and refunds on the board (cr-upgrade, 2026-10-01): the review form h
 
 The stop switch on the board (cr-upgrade, 2026-10-01): the state the board serves carries `stop`, {active: false} or {active: true, by, at, reason}, taken from the authorities the viewer can see. While stopped, every view shows a banner (THE ROOM IS STOPPED, who, when, why). Only the owner sees the buttons: Pause everything, which opens a form that stays disabled until STOP is typed exactly, then sends stop_all; and Resume everything, which sends resume_all. The public status page is unchanged.
 
-## Needs Shane and the usage panel (turnons-2026-10-03, job panels)
+## Needs SwagLordPrime and the usage panel (turnons-2026-10-03, job panels)
 
-**Needs Shane** is the first panel on the board, above everything else, for every viewer. It lists everything in the room that is waiting on Shane, oldest first within each kind. Each line says what is waiting in plain words and the exact thing to do: a line to type in the room folder (`crew-shane ...`) or a board click. When the list is empty it says "Nothing needs you." to the owner and "Nothing needs Shane." to everyone else. `crew needs` prints the same list (exit 0 when empty, 2 when not; `--json` prints the items), and the phone push (job notify) sends each new item once.
+**Needs SwagLordPrime** is the first panel on the board, above everything else, for every viewer. It lists everything in the room that is waiting on SwagLordPrime, oldest first within each kind. Each line says what is waiting in plain words and the exact thing to do: a line to type in the room folder (`crew-shane ...`) or a board click. When the list is empty it says "Nothing needs you." to the owner and "Nothing needs SwagLordPrime." to everyone else. `crew needs` prints the same list (exit 0 when empty, 2 when not; `--json` prints the items), and the phone push (job notify) sends each new item once.
 
 The list comes from one place, `common_room/needs.py`: `needs_shane(snapshot)` reads the viewer's own `/api/state` and nothing else (no clock, no files, no network). The board server adds the result to `/api/state` as `needs`. Each item is `{id, kind, since, summary, action}`:
 
@@ -46,8 +46,8 @@ The list comes from one place, `common_room/needs.py`: `needs_shane(snapshot)` r
 |---|---|---|
 | `stop` | The room is stopped (Pause everything / `stop-all`). | `crew-shane resume-all`, or Resume everything. |
 | `stopped` | A task has two strikes and is not done or cancelled. | `crew-shane reinstate <task> --reason "..."`, or give one strike back with `crew-shane decide <task> --refund --response "..."`. |
-| `decision` | A task waits on a decision and its decider is Shane: a root task, or a helper the keeper sent. A review return reads as one. | `crew-shane decide <task> --response "..."` |
-| `question` | A Lounge note starting `QUESTION` names Shane or keeper in its first line and is not answered yet. | Answer in the claude-room chat, or `crew-shane note <scope> "answering #<seq>: ..."` |
+| `decision` | A task waits on a decision and its decider is SwagLordPrime: a root task, or a helper the keeper sent. A review return reads as one. | `crew-shane decide <task> --response "..."` |
+| `question` | A Lounge note starting `QUESTION` names SwagLordPrime or keeper in its first line and is not answered yet. | Answer in the claude-room chat, or `crew-shane note <scope> "answering #<seq>: ..."` |
 | `seat` | A seat other than the keeper has no active room key but still has open work (delivered, acknowledged or claimed). Contact that is merely stale is normal idling and is not listed. | Restart the crew (Stop, then Start Common Room Crew.cmd), or withdraw the work with `crew-shane cancel`. |
 | `slow` | A decision on a helper claude-room sent, or any other `QUESTION` note, has waited more than 30 minutes (by the room's clock) for claude-room. | Ask claude-room in its chat, or answer it yourself with the line shown. |
 
@@ -63,4 +63,4 @@ Nothing secret appears in any field. Summaries quote room text only in short exc
 
 **Usage** is a panel only the owner sees, under the at-a-glance tiles. `GET /api/usage` (owner only; any other seat gets 403) reads the workers' usage logs, `usage/<seat>.jsonl` beside `room.sqlite` (see `USAGE_FORMAT.md`), read-only. Per seat it shows runs, seconds and tokens for today (from midnight Central) and for the last 7 days. Tokens appear only where the model reported them; headless agents report time only. A damaged line is counted as skipped and never shown, because its text could hold anything. The board asks at most once a minute, or when Refresh usage is pressed.
 
-The old status filter and button called "Needs Shane" now read "Waiting on a decision". They show every task in `waiting_decision`, including helpers whose decider is claude-room, so they are no longer named like the panel.
+The old status filter and button called "Needs SwagLordPrime" now read "Waiting on a decision". They show every task in `waiting_decision`, including helpers whose decider is claude-room, so they are no longer named like the panel.

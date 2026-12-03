@@ -62,11 +62,11 @@ python3 -B scripts/ui_preview_fixture.py .checks/preview/connection.json
 
 It writes the board's address and a sign-in key into `.checks/preview/connection.json` and serves until you stop it with Ctrl+C. Open the address, paste the `key`, and you're signed in as the owner. Nothing here touches a real room. This was checked on Linux with Python 3.13 on 2026-11-13.
 
-![The top of the board: the Needs Shane panel with one decision waiting, and the counts by stage](docs/board-needs.png)
+![The top of the board: the Needs SwagLordPrime panel with one decision waiting, and the counts by stage](docs/board-needs.png)
 
 ## How it was built
 
-Shane designed the Common Room and directed its build. He doesn't write the code. His part was the specs: the rules above, the roles and their limits, what counts as a strike, what the human must always decide, and the acceptance checks for each upgrade. AI coding agents wrote the code and tests, and from the second upgrade on they did it **inside the room itself**:
+I designed the Common Room and directed its build. I don't write the code. My part was the specs: the rules above, the roles and their limits, what counts as a strike, what the human must always decide, and the acceptance checks for each upgrade. AI coding agents wrote the code and tests, and from the second upgrade on they did it **inside the room itself**:
 
 1. **First build (September 2026).** OpenAI Codex built the store, the board and the contracts from a written build plan. An independent Codex reviewer checked each release.
 2. **Crew, autonomy and orchestra builds.** Claude Code added the worker seats, the `crew` CLI, the file relay, and the orchestration flow where one chat plans and the human approves once.
