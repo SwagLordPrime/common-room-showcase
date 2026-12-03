@@ -355,7 +355,7 @@ class OrchestratorWorkKindTests(TickTestCase):
         result = json.loads(out)
         kinds = {(i['kind'], i['task_id']) for i in result['items']}
         self.assertIn(('helper_decision', child), kinds)
-        self.assertNotIn(child, [q.get('task_id') for q in result['questions_for_shane']])
+        self.assertNotIn(child, [q.get('task_id') for q in result['questions_for_chief']])
 
     def test_root_task_waiting_decision_is_a_question_i_cannot_answer(self):
         room = self.start_band()
@@ -368,7 +368,7 @@ class OrchestratorWorkKindTests(TickTestCase):
         room.store.execute(orch, 'wait_decision', {'task_id': task, 'fence': fence, 'question': 'Which way?'}, 'wd-1')
         code, out, err = self.check(folder, 'orchestrator')
         result = json.loads(out)
-        qtasks = [q['task_id'] for q in result['questions_for_shane']]
+        qtasks = [q['task_id'] for q in result['questions_for_chief']]
         self.assertIn(task, qtasks)
         self.assertNotIn(('task', task), {(i['kind'], i['task_id']) for i in result['items']},
                           'a task I cannot act on is not "work" for me')
@@ -384,7 +384,7 @@ class OrchestratorWorkKindTests(TickTestCase):
         self.fail_twice(room, child)
         code, out, err = self.check(folder, 'orchestrator')
         result = json.loads(out)
-        qtasks = [q['task_id'] for q in result['questions_for_shane']]
+        qtasks = [q['task_id'] for q in result['questions_for_chief']]
         self.assertIn(child, qtasks)
         self.assertNotIn(('helper_decision', child), {(i['kind'], i['task_id']) for i in result['items']})
 
@@ -397,28 +397,28 @@ class OrchestratorWorkKindTests(TickTestCase):
         self.assertEqual(code, 0, err)
         result = json.loads(out)
         self.assertTrue(any(i['kind'] == 'note' for i in result['items']))
-        self.assertTrue(any('which file is authoritative' in q['question'] for q in result['questions_for_shane']))
+        self.assertTrue(any('which file is authoritative' in q['question'] for q in result['questions_for_chief']))
 
-    def test_shane_update_note_is_an_item_but_never_a_question(self):
+    def test_chief_update_note_is_an_item_but_never_a_question(self):
         room = self.start_band()
         self.running_relay(room, ['orch'])
         folder = self.folder(room, 'orch')
-        self.post_note(room, 'helper', 'SHANE UPDATE: ship the blue version')
+        self.post_note(room, 'helper', 'CHIEF UPDATE: ship the blue version')
         code, out, err = self.check(folder, 'orchestrator')
         self.assertEqual(code, 0, err)
         result = json.loads(out)
         self.assertTrue(any(i['kind'] == 'note' for i in result['items']))
-        self.assertEqual(result['questions_for_shane'], [])
+        self.assertEqual(result['questions_for_chief'], [])
 
     def test_seen_note_seq_hides_only_notes_up_to_that_point(self):
-        # `seen` only decides what wakes the seat; the QUESTION stays on Shane's list (M4).
+        # `seen` only decides what wakes the seat; the QUESTION stays on Chief's list (M4).
         room = self.start_band()
         self.running_relay(room, ['orch'])
         folder = self.folder(room, 'orch')
         self.post_note(room, 'helper', 'QUESTION: first one', ref='n1')
         _, out, err = self.check(folder, 'orchestrator')
         first = json.loads(out)
-        seq1 = next(q['note_seq'] for q in first['questions_for_shane'])
+        seq1 = next(q['note_seq'] for q in first['questions_for_chief'])
         code, out, err = self.run_tick(folder, 'seen', '--note-seq', str(seq1))
         self.assertEqual(code, 0, err)
         self.assertEqual(self.run_tick(folder, 'notified', '--digest', first['questions_digest'])[0], 0)
@@ -426,13 +426,13 @@ class OrchestratorWorkKindTests(TickTestCase):
         self.assertEqual(code, 3, out)
         result = json.loads(out)
         self.assertEqual(result['items'], [])
-        self.assertEqual([q.get('note_seq') for q in result['questions_for_shane']], [seq1])
+        self.assertEqual([q.get('note_seq') for q in result['questions_for_chief']], [seq1])
         self.post_note(room, 'helper', 'QUESTION: second one', ref='n2')
         code, out, err = self.check(folder, 'orchestrator')
         self.assertEqual(code, 0, err)
         result = json.loads(out)
         self.assertEqual([i['title'] for i in result['items'] if i['kind'] == 'note'], ['QUESTION: second one'])
-        self.assertTrue(any('second one' in q['question'] for q in result['questions_for_shane']))
+        self.assertTrue(any('second one' in q['question'] for q in result['questions_for_chief']))
         self.assertTrue(result['new_questions'])
 
     def test_a_plain_lounge_note_is_neither_work_nor_a_question(self):
@@ -444,7 +444,7 @@ class OrchestratorWorkKindTests(TickTestCase):
         self.assertEqual(code, 3, out)
         result = json.loads(out)
         self.assertEqual(result['items'], [])
-        self.assertEqual(result['questions_for_shane'], [])
+        self.assertEqual(result['questions_for_chief'], [])
 
 
 class OrchestratorQuietWhileWaitingTests(TickTestCase):
@@ -489,7 +489,7 @@ class OrchestratorQuietWhileWaitingTests(TickTestCase):
         room = self.start_band()
         self.running_relay(room, ['orch'])
         folder = self.folder(room, 'orch')
-        self.post_note(room, 'helper', 'SHANE UPDATE: use the blue one', ref='n9')
+        self.post_note(room, 'helper', 'CHIEF UPDATE: use the blue one', ref='n9')
         self.assertEqual(self.check(folder, 'orchestrator')[0], 0)
         self.assertEqual(self.run_tick(folder, 'seen', '--all')[0], 0)
         self.assertEqual(self.check(folder, 'orchestrator')[0], 3)
@@ -559,9 +559,9 @@ class OrchestratorQuietWhileWaitingTests(TickTestCase):
         self.assertEqual(code, 0, out)       # the helper moved (waiting_decision -> delivered)
 
 
-class QuestionsForShaneTests(TickTestCase):
-    """VERIFY7B M4: `seen --all` never changes questions_for_shane or its digest. A QUESTION note
-    stays on Shane's list until `answered --note-seq N` records it answered."""
+class QuestionsForChiefTests(TickTestCase):
+    """VERIFY7B M4: `seen --all` never changes questions_for_chief or its digest. A QUESTION note
+    stays on Chief's list until `answered --note-seq N` records it answered."""
 
     def root_question_and_note(self, room, ref='q1'):
         task = self.deliver_root_to_orch(room, ref=ref)
@@ -569,7 +569,7 @@ class QuestionsForShaneTests(TickTestCase):
         room.store.execute(orch, 'ack', {'task_id': task}, 'ack-' + ref)
         fence = room.store.execute(orch, 'claim', {'task_id': task, 'seconds': 1800}, 'claim-' + ref)['task']['fence']
         room.store.execute(orch, 'wait_decision', {'task_id': task, 'fence': fence, 'question': 'Which way?'}, 'wd-' + ref)
-        self.post_note(room, 'helper', 'QUESTION for Shane: may I use the red folder?', ref=ref + 'n')
+        self.post_note(room, 'helper', 'QUESTION for Chief: may I use the red folder?', ref=ref + 'n')
         return task
 
     def test_seen_all_changes_neither_the_questions_nor_the_digest(self):
@@ -580,7 +580,7 @@ class QuestionsForShaneTests(TickTestCase):
         code1, out1, _ = self.check(folder, 'orchestrator')
         first = json.loads(out1)
         self.assertEqual(code1, 0)
-        self.assertEqual(len(first['questions_for_shane']), 2)
+        self.assertEqual(len(first['questions_for_chief']), 2)
         self.assertTrue(first['new_questions'])
         self.assertEqual(self.run_tick(folder, 'notified', '--digest', first['questions_digest'])[0], 0)
         self.assertEqual(self.run_tick(folder, 'seen', '--all')[0], 0)
@@ -588,7 +588,7 @@ class QuestionsForShaneTests(TickTestCase):
         second = json.loads(out2)
         self.assertEqual(code2, 3, out2)
         self.assertFalse(second['new_questions'])
-        self.assertEqual(second['questions_for_shane'], first['questions_for_shane'])
+        self.assertEqual(second['questions_for_chief'], first['questions_for_chief'])
         self.assertEqual(second['questions_digest'], first['questions_digest'])
 
     def test_question_note_stays_listed_until_answered(self):
@@ -597,17 +597,17 @@ class QuestionsForShaneTests(TickTestCase):
         folder = self.folder(room, 'orch')
         self.post_note(room, 'helper', 'QUESTION: may I delete the draft?', ref='qa')
         _, out, _ = self.check(folder, 'orchestrator')
-        seq = json.loads(out)['questions_for_shane'][0]['note_seq']
+        seq = json.loads(out)['questions_for_chief'][0]['note_seq']
         self.assertEqual(self.run_tick(folder, 'seen', '--all')[0], 0)
         self.assertEqual(self.run_tick(folder, 'seen', '--note-seq', str(seq + 5))[0], 0)
         _, out, _ = self.check(folder, 'orchestrator')
-        self.assertEqual([q.get('note_seq') for q in json.loads(out)['questions_for_shane']], [seq])
+        self.assertEqual([q.get('note_seq') for q in json.loads(out)['questions_for_chief']], [seq])
         code, out, err = self.run_tick(folder, 'answered', '--note-seq', str(seq))
         self.assertEqual(code, 0, out + err)
         state = json.loads(Path(folder, tick.TICK_STATE_NAME).read_text(encoding='utf-8'))
         self.assertEqual(state['answered_note_seqs'], [seq])
         _, out, _ = self.check(folder, 'orchestrator')
-        self.assertEqual(json.loads(out)['questions_for_shane'], [])
+        self.assertEqual(json.loads(out)['questions_for_chief'], [])
         code, out, err = self.run_tick(folder, 'questions')
         self.assertIn('no open questions', out)
 
@@ -636,15 +636,15 @@ class QuestionsForShaneTests(TickTestCase):
         folder = self.folder(room, 'orch')
         self.root_question_and_note(room, ref='q2')
         first = json.loads(self.check(folder, 'orchestrator')[1])
-        note_seq = next(q['note_seq'] for q in first['questions_for_shane'] if 'note_seq' in q)
+        note_seq = next(q['note_seq'] for q in first['questions_for_chief'] if 'note_seq' in q)
         self.assertEqual(self.run_tick(folder, 'notified', '--digest', first['questions_digest'])[0], 0)
         self.assertEqual(self.run_tick(folder, 'answered', '--note-seq', str(note_seq))[0], 0)
         self.assertEqual(self.run_tick(folder, 'seen', '--all')[0], 0)
         code, out, _ = self.check(folder, 'orchestrator')
         result = json.loads(out)
         self.assertEqual(code, 3, out)
-        self.assertFalse(result['new_questions'], 'one question fewer is not a new batch for Shane')
-        self.assertEqual([q.get('task_id') is not None for q in result['questions_for_shane']], [True])
+        self.assertFalse(result['new_questions'], 'one question fewer is not a new batch for Chief')
+        self.assertEqual([q.get('task_id') is not None for q in result['questions_for_chief']], [True])
 
 class ReviewerQueueTests(TickTestCase):
     def _finish_task(self, room, builder_actor, ref='r1'):
@@ -669,7 +669,7 @@ class ReviewerQueueTests(TickTestCase):
         self.assertEqual(result['role'], 'reviewer')
         task_ids = {i['task_id'] for i in result['items']}
         self.assertIn(task, task_ids)
-        self.assertEqual(result['questions_for_shane'], [])
+        self.assertEqual(result['questions_for_chief'], [])
         self.assertFalse(result['new_questions'])
 
     def test_reviewer_never_lists_its_own_build(self):
@@ -852,7 +852,7 @@ class NeverRenamesOrDeletesTests(TickTestCase):
         folder = plain_folder()
         now = time.time()
         write_state(folder, now, notes=[{'seq': 7, 'sender': 'helper', 'body': 'QUESTION: which one?'},
-                                        {'seq': 8, 'sender': 'helper', 'body': 'SHANE UPDATE: blue'}])
+                                        {'seq': 8, 'sender': 'helper', 'body': 'CHIEF UPDATE: blue'}])
         calls = []
 
         def refuse(name):

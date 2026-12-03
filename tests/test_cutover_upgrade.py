@@ -294,7 +294,7 @@ CHANGED_ENROLLMENT = _enrollment(['claude-room'], ['keeper', 'claude-room'], lab
 
 class DefaultManifestTests(unittest.TestCase):
     # Keep historical test IDs for the split audit; assertions now bind the 223eda6 baseline.
-    """Ruling #1296: Shane's second switch-over runs the same two lines, so the tool's DEFAULT manifest must be the one
+    """Ruling #1296: Chief's second switch-over runs the same two lines, so the tool's DEFAULT manifest must be the one
     made for it: baseline c4462c3 (the live tree since the first switch-over), the same 102 paths, each hash equal to
     that path's blob at c4462c3. Read from the estate the default live tree sits in; nothing live is opened."""
     def setUp(self):

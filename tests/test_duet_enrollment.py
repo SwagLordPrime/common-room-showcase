@@ -177,7 +177,7 @@ class LauncherTests(unittest.TestCase):
 class ConfigFileTests(unittest.TestCase):
     def test_the_tree_ships_the_example_and_not_the_switch(self):
         """The relay window starts only while crew\\duet.json exists; the tree ships the example, so the switch-on is
-        Shane copying it (deleting the copy is the off switch)."""
+        Chief copying it (deleting the copy is the off switch)."""
         self.assertFalse((TREE / 'crew' / 'duet.json').exists())
         raw = (TREE / 'crew' / 'duet.example.json').read_text(encoding='utf-8')
         self.assertTrue(raw.endswith('\n'))

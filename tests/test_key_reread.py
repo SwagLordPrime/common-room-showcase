@@ -300,14 +300,14 @@ class NoteTests(RenewalBase):
         self.assertEqual(json.loads(out), json.loads(self.cli('k-reviewer', 'read', task, json_mode=True)[1]))
         self.assertNotIn('room_renewed', json.loads(out))
 
-    def test_claude_rooms_own_note_names_shane(self):
+    def test_claude_rooms_own_note_names_chief(self):
         from common_room.board import renewal_note
         from common_room.protocol import Actor
         self.renew()
         self.room.server.renewal_pending.add('claude-room')
         _, authorities, tasks = self.room.store._snapshot(self.room.store.people['keeper'])
         note = renewal_note(self.room.server, Actor('claude-room', 'worker'), authorities, tasks)
-        self.assertIn('a relay seat asks Shane to run it', note['note'])
+        self.assertIn('a relay seat asks Chief to run it', note['note'])
         self.assertIn('UTC', note['note'])
 
     def test_an_idle_seat_with_a_good_key_is_not_called_key_inactive(self):

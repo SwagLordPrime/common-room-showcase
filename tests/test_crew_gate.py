@@ -330,7 +330,7 @@ class GateSkipTests(GateBase):
 
     def test_skipping_does_not_run_any_check(self):
         task_id = self.claimed(body='FILES: a.py\nRED/GREEN')
-        code, out, err = self.submit(task_id, self.report(self.BAD), '--skip-gate', 'No repo on this machine, ask Shane.')
+        code, out, err = self.submit(task_id, self.report(self.BAD), '--skip-gate', 'No repo on this machine, ask Chief.')
         self.assertEqual(code, 0, err)
 
     def test_the_skip_note_cannot_push_the_report_past_the_size_limit(self):

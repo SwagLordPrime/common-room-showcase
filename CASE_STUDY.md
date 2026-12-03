@@ -22,7 +22,7 @@ A local task board with rules, so the assistants coordinate through the board in
 - **The builder never reviews its own work.** This is enforced by the database, not by asking nicely.
 - **Strikes.** A real rejection costs the builder a strike; two strikes stop the task until I restart it. Paperwork mistakes are free the first couple of times, and a strike caused by my bad instructions can be refunded.
 - **A submit gate.** Before a reviewer sees a result, the room checks the report: do the cited files and lines exist, did the test fail first and then pass?
-- **"Needs SwagLordPrime."** Anything waiting on me shows at the top of the board with the exact line to answer it.
+- **"Needs Chief."** Anything waiting on me shows at the top of the board with the exact line to answer it.
 - **A stop switch.** Typing STOP pauses every assistant in the room without cancelling anything.
 
 ## How it was built

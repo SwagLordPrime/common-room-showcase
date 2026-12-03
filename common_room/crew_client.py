@@ -58,11 +58,11 @@ def load_credential(path, root=ROOT):
             raise CrewError('config', 'Oversized credential file.')
         config = decode_request(credential.read_bytes())
     except OSError as exc:
-        raise CrewError('config', 'Credential file is missing or unreadable; ask Shane to start the room with your seat selected.') from exc
+        raise CrewError('config', 'Credential file is missing or unreadable; ask Chief to start the room with your seat selected.') from exc
     except ValueError as exc:
         raise CrewError('config', 'Credential file is not valid JSON.') from exc
     if is_stub(config):
-        # The owner key is in the vault; only `crew --as keeper` (crew-shane) reads it there.
+        # The owner key is in the vault; only `crew --as keeper` (crew-chief) reads it there.
         raise CrewError('config', STUB_REFUSAL)
     if set(config) != CREDENTIAL_FIELDS or type(config['actor_id']) is not str:
         raise CrewError('config', 'Invalid credential file.')

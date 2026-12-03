@@ -52,7 +52,7 @@ class BrowserRecoveryTests(unittest.TestCase):
         env_node = os.environ.get('COMMON_ROOM_NODE')
         if env_node and Path(env_node).exists():
             return Path(env_node)
-        # Try hardcoded Windows path (for Shane's machine)
+        # Try hardcoded Windows path (for Chief's machine)
         hardcoded = Path(r'C:/Users/you/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node.exe')
         if hardcoded.exists():
             return hardcoded

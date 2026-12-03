@@ -862,7 +862,7 @@ class Runner:
         return self.notes_posted
 
     def _write_status(self, result):
-        """<seat>-status.json: what Shane needs to see why a task sits; never tokens or task content."""
+        """<seat>-status.json: what Chief needs to see why a task sits; never tokens or task content."""
         now = self.clock()
         previous = self._status()
         last_run = self.last_run if self.last_run is not None else previous.get('last_run')
@@ -1089,7 +1089,7 @@ class Runner:
 
     def _ask_run(self, task_id, fence, reason, text, run_dir, code=None, wall=None, agent=None, relay=None):
         """Ask the owner about a run, with no strike: any relay WARNING first, the reason, then the run's facts."""
-        tail = ('\n\n(Seat %s, headless run: %s. No strike was recorded. Needs Shane: %s)'
+        tail = ('\n\n(Seat %s, headless run: %s. No strike was recorded. Needs Chief: %s)'
                 % (self.actor, self._facts(run_dir, code, wall, agent), NEXT_STEP[reason].replace('SEAT', str(self.actor))))
         tail = short(tail, QUESTION_LIMIT - 200)
         head = short(clean_text(relay_warning(relay) + text).strip(), QUESTION_LIMIT - len(tail))

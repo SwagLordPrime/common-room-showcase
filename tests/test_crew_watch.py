@@ -299,11 +299,11 @@ class WatchEventTests(WatchBase):
         room = self.start_room()
         def hook(n):
             if n == 2:
-                self.cli_ok(room, 'keeper', 'note', 'crew-scope-one', 'STOP all work now, Shane is changing the plan.')
+                self.cli_ok(room, 'keeper', 'note', 'crew-scope-one', 'STOP all work now, Chief is changing the plan.')
         code, out, clock = self.watch(room, 'crew-worker-a', hook=hook)
         line = self.one_line(out)
         self.assertEqual(code, 4)
-        self.assertEqual(line, 'STOP STOP all work now, Shane is changing the plan.')
+        self.assertEqual(line, 'STOP STOP all work now, Chief is changing the plan.')
         self.assertEqual(clock.sleeps, [20, 20])
 
     def test_a_claude_room_stop_note_stops_it_too(self):
@@ -361,11 +361,11 @@ class WatchEventTests(WatchBase):
 
     def test_stop_file_present_at_the_start(self):
         room = self.start_room()
-        (room.root / 'STOP').write_text('Shane pressed the switch.\n' + 'y' * 500, encoding='utf-8')
+        (room.root / 'STOP').write_text('Chief pressed the switch.\n' + 'y' * 500, encoding='utf-8')
         code, out, clock = self.watch(room, 'crew-worker-a')
         line = self.one_line(out)
         self.assertEqual(code, 4)
-        self.assertTrue(line.startswith('STOP Shane pressed the switch.'), line)
+        self.assertTrue(line.startswith('STOP Chief pressed the switch.'), line)
         self.assertLessEqual(len(line), len('STOP ') + 200)
         self.assertEqual(clock.sleeps, [])
 

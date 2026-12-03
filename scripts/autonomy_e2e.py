@@ -47,7 +47,7 @@ TICK = ROOT / 'crew' / 'tick.py'
 CITE = ROOT / 'crew' / 'cite_check.py'
 FAKE_AGENT = ROOT / 'tests' / 'fake_agent.py'
 TOOL_PY = shutil.which('python3.10') or shutil.which('python3.12') or sys.executable
-EXPECTED_CAP = 60           # the number the build plan and AUTONOMY guide promise Shane
+EXPECTED_CAP = 60           # the number the build plan and AUTONOMY guide promise Chief
 
 SCOPE, PLAN_ID = 'e3-band', 'e3-plan'
 ORCH, AGENT, JUDGE = 'e3-orch', 'e3-agent', 'e3-judge'

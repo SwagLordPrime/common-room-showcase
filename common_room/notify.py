@@ -1,6 +1,6 @@
-"""Phone push when something lands on the Needs Shane list (plan turnons-2026-10-03, job notify).
+"""Phone push when something lands on the Needs Chief list (plan turnons-2026-10-03, job notify).
 
-Ships OFF. Nothing happens until Shane writes crew\\notify.json himself (crew\\notify.example.json shows the
+Ships OFF. Nothing happens until Chief writes crew\\notify.json himself (crew\\notify.example.json shows the
 shape); with no file, this prints one line and exits 0. "Start Common Room Crew.cmd" opens its window only
 when that file exists.
 
@@ -8,12 +8,12 @@ It runs as the room seat `notify`, role observer, a member of `orchestra` only (
 phone covers the orchestra work; the board shows everything). An observer can read the room and the room
 refuses every command it sends (store.py: "Observers cannot post commands."); this module sends none anyway.
 
-Each cycle it reads the room's state as that seat, asks common_room.needs.needs_shane(snapshot) for the list
+Each cycle it reads the room's state as that seat, asks common_room.needs.needs_chief(snapshot) for the list
 of {id, kind, since, summary, action}, and pushes only ids it has never pushed before: at most one push per
 batch window, none during quiet hours (US Central), de-duplicated across restarts through a small state file
 under .runtime\\notify\\. A push carries a count and up to three summaries, cleaned again here: never an
 action line, a path, a key or file contents. The ntfy topic is a secret: it is never printed, logged, put in
-an error message or written anywhere but Shane's own notify.json.
+an error message or written anywhere but Chief's own notify.json.
 
 The one network call in the room code: an HTTPS POST to the ntfy server named in notify.json (RUN_RULES
 2026-10-01, Safety). Standard library only.
@@ -205,7 +205,7 @@ class Notifier:
             if item_id not in current and now - seen[item_id] > SEEN_SECONDS:
                 del seen[item_id]
         if new:
-            self.log('notify: ' + str(len(new)) + ' new item(s) on the Needs Shane list.')
+            self.log('notify: ' + str(len(new)) + ' new item(s) on the Needs Chief list.')
         result = {'new': len(new), 'pending': len(pending), 'pushed': 0, 'held': None}
         if pending:
             last = state['last_push']
@@ -229,7 +229,7 @@ class Notifier:
 
 
 def main(argv=None, sleep=time.sleep, out=print):
-    p = argparse.ArgumentParser(description='Phone push for the Needs Shane list (ships off: needs crew\\notify.json).')
+    p = argparse.ArgumentParser(description='Phone push for the Needs Chief list (ships off: needs crew\\notify.json).')
     p.add_argument('--config', type=Path, default=CONFIG)
     p.add_argument('--credential', type=Path, default=CREDENTIAL, help='The notify seat credential (observer).')
     p.add_argument('--state-dir', type=Path, default=STATE_DIR)
@@ -245,14 +245,14 @@ def main(argv=None, sleep=time.sleep, out=print):
         out(OFF_LINE)
         return 0
     try:
-        from .needs import needs_shane
+        from .needs import needs_chief
     except ImportError:
         out('notify: common_room/needs.py is not in this tree yet (the panels job), so there is nothing to read.')
         return 2
-    try:    # S0 F4: the list the room worked out before it clipped history details; needs_shane() where a tree lacks it
+    try:    # S0 F4: the list the room worked out before it clipped history details; needs_chief() where a tree lacks it
         from .needs import room_needs
     except ImportError:
-        room_needs = needs_shane
+        room_needs = needs_chief
     from .crew_client import CrewClient, CrewError
     client = CrewClient(a.credential, expected_actor=SEAT)
     notifier = Notifier(config, client, room_needs, a.state_dir, log=out)

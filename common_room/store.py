@@ -79,7 +79,7 @@ def seat_tier_labels(labels, people):
             raise RoomError('config','A seat tier label names an enrolled worker or reviewer: '+str(seat)+'.')
         if tier not in TIERS:raise RoomError('config','Seat '+seat+' has an unknown tier label; use one of '+', '.join(TIERS)+'.')
     return dict(labels)
-# 2026-10-05 (turnons, seat-dot; ruling #1136, approved by Shane): the one way an existing authority's
+# 2026-10-05 (turnons, seat-dot; ruling #1136, approved by Chief): the one way an existing authority's
 # membership changes. Members are only ever appended, never removed or reordered. It is NOT in FIELDS on
 # purpose: no client command, relay request or board form can reach it. Only the operator's launcher calls
 # Store.add_members, at room start, when the shipped enrollment grew a scope (activation.start_room).
@@ -88,7 +88,7 @@ MEMBERS_ADDED = 'authority_members_added'
 NEVER_REVIEW = frozenset({'duet'})   # duet (2026-10-30): a seat that never reviews, whatever a later stand-in file says
 
 def review_standins(entries, people):
-    """A2 D10 (Shane, 2026-10-19: "Yes, undoable only"): the review stand-ins the room was given at start (crew/review-standins.json for the live room), keyed by
+    """A2 D10 (Chief, 2026-10-19: "Yes, undoable only"): the review stand-ins the room was given at start (crew/review-standins.json for the live room), keyed by
     (authority, actor). A stand-in is a worker that may accept or reject a task in that authority only when the task
     was marked undoable at creation and was built by one of `builders`; it records which reviewer it stands in for.
     `markers` are the workers that may set the mark on a helper they ask for (request_help); the owner sets it at
@@ -117,7 +117,7 @@ PAPERWORK_STRIKE_AT = 3  # the third paperwork return on one task, and each late
 # 2026-10-24 (A1 comms fix, task t0d912d8c35b7): a note whose first line starts `QUESTION FOR <seat>:` is a question
 # addressed to that seat. The store resolves the address once, when the note is written, and keeps it on the note's
 # own event as `to`; notes written before this change never gain one. Only a member of the note's scope who is not
-# the owner (keeper) and not the sender can be addressed, so `QUESTION FOR SHANE` and every unaddressed note stay
+# the owner (keeper) and not the sender can be addressed, so `QUESTION FOR CHIEF` and every unaddressed note stay
 # exactly as they were. The marks after `delivered` (the committed note itself) are `question_marked` events with no
 # task id, which fold() skips, so older code replays a store holding them unchanged.
 QUESTION_FORM = re.compile(r'QUESTION FOR ([a-z][a-z0-9_-]{0,63}):')
@@ -596,7 +596,7 @@ class Store:
             if len(children)>=24:raise RoomError('budget','At most twenty-four helper assignments per task, cancelled ones included.')
             # 2026-09-24 (autonomy build B, budget envelopes): the whole tree under one approved
             # (root) task is capped, every status counted, cancelled included, so the envelope
-            # a reserve task shows Shane is real however the work is split. Refusal only: no
+            # a reserve task shows Chief is real however the work is split. Refusal only: no
             # event, and fold() is untouched.
             root=t
             while root['parent_id'] is not None:root=tasks[root['parent_id']]
@@ -681,7 +681,7 @@ class Store:
                 changes['failed_attempts']=after
                 changes['refunds']=list(t.get('refunds',[]))+[{'by':actor.id,'reason':changes['decision_response'],'strikes_before':t['failed_attempts'],'strikes_after':after}]
         elif action=='reinstate':
-            # 2026-09-13, added on Shane's instruction while Astra was unavailable.
+            # 2026-09-13, added on Chief's instruction while Astra was unavailable.
             # The failure budget is deliberately one-way: resolve_decision refuses to erase
             # recorded failures, and three tests defend that. This does not change it. It
             # adds a separate, deliberate owner act, with its own written reason and its own
@@ -704,7 +704,7 @@ class Store:
             self._owner_or_helper_sender(actor,a,t)
             if status in {'done','cancelled'}:raise RoomError('state','Done or cancelled work cannot be cancelled.')
             # 2026-09-24 (after verification F3): stopped work (two strikes) is the owner's alone to
-            # withdraw, so a sender cannot re-issue the same work with a fresh budget without Shane.
+            # withdraw, so a sender cannot re-issue the same work with a fresh budget without Chief.
             if t['failed_attempts']>=2 and actor.id!=a['owner']:raise RoomError('budget','Only the owner may withdraw a task stopped by two strikes.')
             changes={'status':'cancelled','lease':None,'fence':t['fence']+1,'decision':None,
                      'cancel_note':text(p['body'],2000,'Cancellation reason'),'cancelled_by':actor.id}

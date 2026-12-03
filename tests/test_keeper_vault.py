@@ -3,7 +3,7 @@
 With a keeper store the room writes keeper's key to the store (Windows Credential Manager
 on the PC, an in-process MemoryStore here) and leaves only a stub with no key in
 keeper-credential.json. Every other reader of that file refuses the stub with one clear
-message; only `crew --as keeper` (crew-shane) reads the store. If the store refuses, the
+message; only `crew --as keeper` (crew-chief) reads the store. If the store refuses, the
 room falls back to today's file and says so loudly.
 
 Fictional seats only, under .checks. Tokens are read from the store or from the room object,
@@ -34,9 +34,9 @@ CONFIG = {
 }
 SEATS = ['vault-writer', 'vault-reader']
 STUB_REFUSAL = ('The owner key is kept in Windows Credential Manager, not in this folder. '
-                'Shane: run crew-shane on the PC.')
-VAULT_LINE = 'Owner key: Windows Credential Manager (sign in to the board with: crew-shane login)'
-UNAVAILABLE = 'The owner key is in Windows Credential Manager; run crew-shane on the PC.'
+                'Chief: run crew-chief on the PC.')
+VAULT_LINE = 'Owner key: Windows Credential Manager (sign in to the board with: crew-chief login)'
+UNAVAILABLE = 'The owner key is in Windows Credential Manager; run crew-chief on the PC.'
 
 
 class Clock:
@@ -145,7 +145,7 @@ class VaultModuleTests(VaultTestCase):
     def test_stub_shape_holds_no_key(self):
         stub = keeper_vault.stub_for('CommonRoom/keeper/0123456789abcdef')
         self.assertEqual(stub, {'stored_in': 'windows-credential-manager', 'target': 'CommonRoom/keeper/0123456789abcdef',
-                                'note': 'The owner key is not kept in this folder. Shane: run crew-shane on the PC.'})
+                                'note': 'The owner key is not kept in this folder. Chief: run crew-chief on the PC.'})
         self.assertEqual(keeper_vault.STUB_KEY, 'stored_in')
         self.assertTrue(keeper_vault.is_stub(stub))
         self.assertFalse(keeper_vault.is_stub({'origin': 'http://127.0.0.1:1', 'token': 'x', 'actor_id': 'keeper',
@@ -497,7 +497,7 @@ class VaultRoomTests(VaultTestCase):
             store.read()
         self.assertEqual(elsewhere.read_text(encoding='utf-8'), '{}')
 
-    def test_crew_shane_works_in_fallback_mode_without_the_vault(self):
+    def test_crew_chief_works_in_fallback_mode_without_the_vault(self):
         root = case_dir('vault-fallback-cli')
         room, _ = self.vault_room(store=MemoryStore(target_for(root), fail_writes=True), root=root)
 
@@ -574,7 +574,7 @@ class VaultRoomTests(VaultTestCase):
         self.assert_downgrade_said(again, 'the memory key store')
 
     def test_turning_the_vault_off_the_warning_says_how_to_stop_it_and_deleting_the_record_does(self):
-        """VERIFY8A INFO: Shane drops --keeper-store wincred on purpose. The warning names the one file to
+        """VERIFY8A INFO: Chief drops --keeper-store wincred on purpose. The warning names the one file to
         delete; once it is gone, a file-mode start is a plain file-mode start again (no warning, no record)."""
         root = case_dir('vault-turned-off')
         room, _ = self.vault_room(root=root)
@@ -826,7 +826,7 @@ class LoginTests(VaultTestCase):
         with mock.patch.object(crew, 'copy_to_clipboard', clip.append):
             code, out, err = self.keeper_cli(room, 'login', reader=reader_for(), stdin=stdin, json_mode=False)
         self.assertEqual(code, 0, err)
-        self.assertEqual(at_enter, [[token]], 'the key is on the clipboard while Shane pastes it')
+        self.assertEqual(at_enter, [[token]], 'the key is on the clipboard while Chief pastes it')
         self.assertEqual(clip, [token, ''], 'and cleared after Enter')
         self.assertIn(room.server.origin, out + err)
         self.assertIn('paste it into Room access key', out + err)
@@ -878,7 +878,7 @@ class LoginTests(VaultTestCase):
 
     @unittest.skipIf(os.name == 'nt', 'off-Windows behaviour')
     def test_login_off_windows_is_a_config_refusal(self):
-        off = 'login uses the Windows clipboard; run crew-shane login on the PC.'
+        off = 'login uses the Windows clipboard; run crew-chief login on the PC.'
         with self.assertRaises(CrewError) as ctx:
             crew.copy_to_clipboard('fixture')
         self.assertEqual((ctx.exception.code, str(ctx.exception)), ('config', off))

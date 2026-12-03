@@ -35,12 +35,12 @@ KEEPER_PATH = r'D:\Work Area\Artifacts\common-room\tree\.runtime\handoffs\keeper
 # Nothing under DuetRelay may contain any of these, in any byte.
 PLANTS = [OWN_TOKEN, KEEPER_KEY, OTHER_TOKEN_A, OTHER_TOKEN_B, SESSION_A, SESSION_B, INSTANCE, ORIGIN,
           '127.0.0.1:50263', VAULT_IP, BANK_PATH, 'bank.csv', '2,345.67', '.runtime', '-credential.json',
-          'keeper-credential', 'vesper-credential', '_Private', 'secrets/api.env', 'api.env', r'Users\shane']
+          'keeper-credential', 'vesper-credential', '_Private', 'secrets/api.env', 'api.env', r'Users\chief']
 
 LOUNGE = [
-    (1, 'SHANE UPDATE: answering #12: yes, go', 'same'),
+    (1, 'CHIEF UPDATE: answering #12: yes, go', 'same'),
     (2, 'claude-code-b: suite green on 5d5ee83, 1609 OK', 'same'),
-    (3, 'QUESTION FOR SHANE: approve the keeper key rotation?', 'same'),
+    (3, 'QUESTION FOR CHIEF: approve the keeper key rotation?', 'same'),
     (4, 'astra-audit accepted ' + TASK_MINE + ' (note 4533)', 'same'),
     (5, 'reviewing Artifacts/orchestra/x/REPORT.md', 'same'),
     (6, 'The Vault at ' + VAULT_IP + ' answered the health check', 'The Vault at [ip] answered the health check'),
@@ -308,7 +308,7 @@ class NoSecretsTests(DuetTestCase):
             ('token=abc in the query, api_key=zzz', 'token=[secret] in the query, api_key=[secret]'),
             # an email needs a letter-only top-level domain of 2+ letters
             ('install react@18.3.1 and pkg@1.2.3', 'install react@18.3.1 and pkg@1.2.3'),
-            ('mail shane@example.com and a.b@c.co.uk', 'mail [email] and [email]'),
+            ('mail chief@example.com and a.b@c.co.uk', 'mail [email] and [email]'),
             # comma-grouped numbers are money only with a decimal part, a currency sign or a currency word
             ('1,609 tests green; 312.45s; 1609 OK; Ran 57 tests in 3.814s', '1,609 tests green; 312.45s; 1609 OK; Ran 57 tests in 3.814s'),
             ('owed 12,345.67 or $1,200 or USD 1,200 or 1,200 dollars or 1200.50', 'owed [amount] or [amount] or [amount] or [amount] or [amount]'),

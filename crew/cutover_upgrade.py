@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""crew/cutover_upgrade.py: Shane's one switch-over command for the Common Room upgrade (core-cutover).
+"""crew/cutover_upgrade.py: Chief's one switch-over command for the Common Room upgrade (core-cutover).
 
 Run through crew\\cutover-upgrade.cmd, from the integration tree (tree-next). It moves the LIVE tree's branch to
 the tip of the upgrade branch, runs the full test suite there and, if anything fails, puts everything back the way

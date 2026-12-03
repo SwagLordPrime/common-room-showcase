@@ -525,7 +525,7 @@ class RunnerTests(unittest.TestCase):
                 self.assertEqual(s['runs_dir'], Path(os.path.normpath(ROOT / '..' / '..' / 'common-room-runs')))
                 self.assertEqual((s['poll'], s['timeout'], s['max_runs_per_hour'], s['max_runs_per_day'], s['report_limit'],
                                   s['mode']), (60, 2700, 2, 8, 12000, 'once'))
-        # On Shane's PC the runner fills {runtime_rule_root} from the credential's path; the deny rules
+        # On Chief's PC the runner fills {runtime_rule_root} from the credential's path; the deny rules
         # come out exactly as Claude Code's Windows path form (CLAIMED from its docs: D:\x is /d/x, // is the root).
         credential = ROOT / '.runtime' / 'handoffs' / 'claude-code-credential.json'
         self.assertEqual(aw.runtime_rule_folder(credential, ROOT), ROOT / '.runtime')
@@ -740,7 +740,7 @@ class RunnerTests(unittest.TestCase):
         self.assertIn(ROOT / '.checks', (self.room.root / 'relay' / 'check-reviewer' / 'requests').parents)
         self.assertIn(ROOT / '.checks', (self.room.root / 'agent-b-credential.json').parents)
         self.assertEqual(aw.claude_rule_path('/srv/tree/.runtime', 'posix'), '//srv/tree/.runtime')
-        self.assertEqual(aw.claude_rule_path('C:\\Users\\you\\tree\\.runtime\\', 'nt'), '//c/Users/Shane/tree/.runtime')
+        self.assertEqual(aw.claude_rule_path('C:\\Users\\you\\tree\\.runtime\\', 'nt'), '//c/Users/Chief/tree/.runtime')
         for bad, os_name in [('\\\\server\\share\\tree', 'nt'), ('tree\\.runtime', 'nt'), ('D:\\a\\b"c', 'nt'),
                              ('relative/x', 'posix'), ('/', 'posix'), ('/srv/a*b', 'posix'), ('/srv/a?b', 'posix'),
                              ('/srv/a[1]', 'posix'), ('/srv/a(b)', 'posix'), ('/srv/a#b', 'posix'), ('/srv/a!b', 'posix'),

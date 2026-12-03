@@ -1,4 +1,4 @@
-"""The duet relay: Claude Duet (Shane's cloud chief-of-staff app) acts as the Common Room seat "duet" through a
+"""The duet relay: Claude Duet (Chief's cloud chief-of-staff app) acts as the Common Room seat "duet" through a
 Google-Drive-synced folder (plan duet-seat-2026-10-30).
 
 Duet runs in a cloud container and cannot reach this PC's loopback room. Its only bridge is the folder DuetRelay,
@@ -62,7 +62,7 @@ PARTIAL_SHORT = 'The room marked questions read for this request, but mirror/boa
 
 DUET_README_TEMPLATE = """# DuetRelay: how Duet talks to the Common Room
 
-This folder is the only bridge between Duet and Shane's PC. A relay program on the PC watches `requests/`,
+This folder is the only bridge between Duet and Chief's PC. A relay program on the PC watches `requests/`,
 performs each request in the Common Room as the seat "duet" (using duet's own key, which it refuses to write here), and writes
 the answer into `responses/`. It also keeps a read-only snapshot of the board in `mirror/board.json`.
 Nothing else is read or written. Do not write anything else into this folder.
@@ -182,7 +182,7 @@ relay as down. The relay never moves, renames or deletes your files; tidy your o
 ## The board snapshot
 
 `mirror/board.json` is the board as duet sees it: tasks (id, title, status, who, lease holder and time,
-needs-Shane flag), the last 50 Lounge notes, what is waiting on Shane, questions to and from duet, and the
+needs-Chief flag), the last 50 Lounge notes, what is waiting on Chief, questions to and from duet, and the
 seats with their role and how recently each was heard from. The relay rewrites it every 5 minutes, and at once
 on a `state` request. Read it, never write it. It is a picture with known secret shapes removed (keys and
 tokens, secret names, credential and key file names, internet addresses, file paths on the PC, email addresses,
@@ -191,21 +191,21 @@ A note that holds duet's own key is left out of the snapshot. The relay removes 
 long-path tails, 64-hex strings and lowercase slug passphrases can pass, and any task title, recent Lounge note or
 question to or from duet can reach the Drive mirror, so no seat puts a secret in one.
 
-## The Shane desk
+## The Chief desk
 
-Ruled by claude-room, 2026-10-30. Questions only Shane can answer reach him by one of two carriers: you (by text) or the dot (in its chat).
+Ruled by claude-room, 2026-10-30. Questions only Chief can answer reach him by one of two carriers: you (by text) or the dot (in its chat).
 
-- claude-room answers what it can and tags each remaining line `FOR SHANE #<n> (duet)` or `FOR SHANE #<n> (dot)`.
+- claude-room answers what it can and tags each remaining line `FOR CHIEF #<n> (duet)` or `FOR CHIEF #<n> (dot)`.
   A line with no tag means dot.
-- The carrier posts `CARRYING #<n>` when it asks Shane. No other seat carries a number that has one.
-- You carry your lines to Shane by text. When he answers, post a Lounge note:
-  `SHANE UPDATE: answering #<n> (by text, via duet): <his words>`
-- **Only claude-room acts on SHANE UPDATE notes.** You never act on one yourself.
+- The carrier posts `CARRYING #<n>` when it asks Chief. No other seat carries a number that has one.
+- You carry your lines to Chief by text. When he answers, post a Lounge note:
+  `CHIEF UPDATE: answering #<n> (by text, via duet): <his words>`
+- **Only claude-room acts on CHIEF UPDATE notes.** You never act on one yourself.
 - If the carrier has not posted `CARRYING #<n>` within 2 hours, claude-room may re-post the line with the other
   carrier; the first carrier then drops it.
-- You never carry anything that needs Shane's own typed words: permission prompts in a seat's own window, AGENTS.md
+- You never carry anything that needs Chief's own typed words: permission prompts in a seat's own window, AGENTS.md
   changes, Rune or astra-audit acceptances, can't-undo steps, money, security or access. Those lines carry no carrier
-  tag and say "Shane's own words needed". A relayed answer never replaces Shane's own typed words where those are
+  tag and say "Chief's own words needed". A relayed answer never replaces Chief's own typed words where those are
   required.
 
 ## This is still the room

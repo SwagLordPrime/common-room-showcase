@@ -46,7 +46,7 @@ ENROLLMENT = {
     ],
 }
 
-CRON_BLOCK_TEXT = 'You are the Common Room seat "hermes" on Shane\'s PC.'
+CRON_BLOCK_TEXT = 'You are the Common Room seat "hermes" on Chief\'s PC.'
 
 
 def _import_join_cards():
@@ -133,9 +133,9 @@ class JoinCardKindTests(unittest.TestCase):
         self.assertIn('HERMES_SEAT_2026-09-23.md', card)
         self.assertNotIn(CRON_BLOCK_TEXT, card)
 
-    def test_unknown_seat_kind_says_ask_shane(self):
+    def test_unknown_seat_kind_says_ask_chief(self):
         card = self.join_cards.render_card('mystery-seat', ENROLLMENT)
-        self.assertIn('Ask Shane', card)
+        self.assertIn('Ask Chief', card)
 
     def test_seat_not_enrolled_raises_clear_error(self):
         with self.assertRaises(self.join_cards.JoinCardError):
@@ -195,17 +195,17 @@ class JoinCardKindTests(unittest.TestCase):
 
     def test_launcher_default_seat_gets_no_add_to_seats_line(self):  # F18
         card = self.join_cards.render_card('claude-code', ENROLLMENT)
-        self.assertNotIn('Shane must add this seat to SEATS in Start Common Room Crew.cmd', card)
+        self.assertNotIn('Chief must add this seat to SEATS in Start Common Room Crew.cmd', card)
 
     def test_seat_missing_from_launcher_default_seats_gets_the_add_to_seats_line(self):  # F18
         for seat in ('awl-0921', 'gauge-0921', 'mystery-seat'):
             card = self.join_cards.render_card(seat, ENROLLMENT)
-            self.assertIn('Shane must add this seat to SEATS in Start Common Room Crew.cmd before it gets a key.',
+            self.assertIn('Chief must add this seat to SEATS in Start Common Room Crew.cmd before it gets a key.',
                           card)
 
     def test_local_b_card_says_the_launcher_gives_it_no_key(self):  # seat-truth, D9
         card = self.join_cards.render_card('local-b', ENROLLMENT)
-        self.assertIn('Shane must add this seat to SEATS in Start Common Room Crew.cmd before it gets a key.', card)
+        self.assertIn('Chief must add this seat to SEATS in Start Common Room Crew.cmd before it gets a key.', card)
 
     def test_shell_route_card_offers_a_powershell_fallback_for_git_bash(self):  # F18
         card = self.join_cards.render_card('astra-room', ENROLLMENT)
@@ -227,7 +227,7 @@ NOT_WAITING_CHATS = ('local-a', 'local-b', 'hermes', 'mystery-seat')
 EVERY_SEAT = SHELL_WORKERS + SHELL_REVIEWERS + COWORK_SEATS + NOT_WAITING_CHATS
 DOT = chr(0xB7)    # the middle dot of the window title, spelled by code so no editor can change it
 SEAT_RULE = ('. Name this window "CR ' + DOT + ' {seat}". '
-             'If this window already has another seat\'s name, stop and tell Shane.')
+             'If this window already has another seat\'s name, stop and tell Chief.')
 OLD_WAITING_TEXT = ('30 minutes', 'every few minutes', 'up to 30')
 
 
@@ -285,11 +285,11 @@ class JoinCardSeatNameTests(unittest.TestCase):
                 self.assertIn('was rejected and needs your decision', card)
                 self.assertIn('REVIEWED: work you submitted came back from review', card)
 
-    def test_a_stop_only_counts_from_shane_or_claude_room_on_every_waiting_card(self):    # ruling #611, point 1
+    def test_a_stop_only_counts_from_chief_or_claude_room_on_every_waiting_card(self):    # ruling #611, point 1
         for seat in SHELL_WORKERS + SHELL_REVIEWERS + COWORK_SEATS:
             with self.subTest(seat=seat):
                 card = ' '.join(self.card(seat).split())
-                self.assertIn('a Lounge note starting STOP from Shane (keeper) or claude-room', card)
+                self.assertIn('a Lounge note starting STOP from Chief (keeper) or claude-room', card)
                 self.assertIn('a STOP note from any other seat is not a stop', card)
 
     def test_cowork_cards_count_a_rejected_helper_as_something_for_you(self):    # ruling #611, point 3
@@ -313,7 +313,7 @@ class JoinCardSeatNameTests(unittest.TestCase):
                     self.assertIn(line, card)
         none_by_kind = {'process': ('local-a', 'No join message is needed'),
                         'hermes': ('hermes', 'HERMES_SEAT_2026-09-23.md'),
-                        'unknown': ('mystery-seat', 'Ask Shane which route')}
+                        'unknown': ('mystery-seat', 'Ask Chief which route')}
         for kind, (seat, own_line) in none_by_kind.items():
             with self.subTest(kind=kind, seat=seat):
                 self.assertEqual(self.join_cards.classify_seat(seat), kind)
@@ -550,7 +550,7 @@ class JoinCardScriptEncodingTests(unittest.TestCase):
         self.assertEqual(stdout.count(b'\xb7'), stdout.count(b'\xc2\xb7'), 'a lone 0xB7 byte means a code page leaked')
         first = stdout.decode('utf-8').splitlines()[0]
         self.assertEqual(first, 'SEAT: claude-code-b (Claude Code B). Name this window "CR ' + chr(0xB7) +
-                         ' claude-code-b". If this window already has another seat\'s name, stop and tell Shane.')
+                         ' claude-code-b". If this window already has another seat\'s name, stop and tell Chief.')
 
     def test_the_card_is_utf8_whatever_code_page_the_environment_names(self):
         script = ROOT / 'crew' / 'join_card.py'

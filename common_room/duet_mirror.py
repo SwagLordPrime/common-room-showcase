@@ -1,6 +1,6 @@
 """The outbound filter and the board snapshot for the duet seat (plan duet-seat-2026-10-30).
 
-Duet is Shane's cloud chief-of-staff app. It cannot reach this PC's loopback room; its only bridge is the
+Duet is Chief's cloud chief-of-staff app. It cannot reach this PC's loopback room; its only bridge is the
 Google-Drive-synced folder DuetRelay. Everything the relay writes into that folder passes through this module
 first, so the folder is a public-ish surface and is treated as one.
 
@@ -12,8 +12,8 @@ WHAT LEAVES THE PC, when `common_room.duet_relay` writes under DuetRelay (the fi
 
   1. mirror/board.json, built by build_mirror() from duet's own /api/state, WHITELIST only:
        generated_at, stop (active/by/at/reason), tasks (id, title, status, sender, recipient, builder, parent_id,
-       authority_id, lease holder and until, failed_attempts, needs_shane), the last 50 Lounge notes (seq, sender,
-       authority_id, timestamp, body), the Needs-Shane list, questions to and from duet, participants (id, role,
+       authority_id, lease holder and until, failed_attempts, needs_chief), the last 50 Lounge notes (seq, sender,
+       authority_id, timestamp, body), the Needs-Chief list, questions to and from duet, participants (id, role,
        contact_age_s).
      NOT sent: instance_id, origin, connection, labels, session strings, sha256 fields, history, task bodies,
      room_renewed, authorities, anything else in the state body.
@@ -317,7 +317,7 @@ def _task_row(task):
            'sender': task.get('sender'), 'recipient': task.get('recipient'), 'builder': task.get('builder'),
            'parent_id': task.get('parent_id'), 'authority_id': task.get('authority_id'),
            'failed_attempts': task.get('failed_attempts', 0),
-           'needs_shane': task.get('status') == 'waiting_decision'}
+           'needs_chief': task.get('status') == 'waiting_decision'}
     lease = _lease(task)
     if lease is not None:
         row['lease'] = lease

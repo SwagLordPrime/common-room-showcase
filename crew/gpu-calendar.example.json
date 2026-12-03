@@ -13,14 +13,14 @@
       "days": "weekdays",
       "start": "11:30",
       "end": "12:05",
-      "owner": "shane",
+      "owner": "chief",
       "label": "GPU desk (midday)"
     },
     {
       "days": "weekdays",
       "start": "14:30",
       "end": "15:05",
-      "owner": "shane",
+      "owner": "chief",
       "label": "GPU desk (afternoon)"
     },
     {

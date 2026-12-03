@@ -21,14 +21,14 @@ ORCHESTRA_GUIDE = 'ORCHESTRA_2026-09-24.md'
 HERMES_GUIDE = 'HERMES_SEAT_2026-09-23.md'
 DOT_GUIDE = 'DOT_SEAT_2026-10-05.md'
 ORCHESTRATOR_SEAT = 'claude-room'
-# The relay folder as Shane's own disk names it, for a seat that reaches D:\Work Area through files
+# The relay folder as Chief's own disk names it, for a seat that reaches D:\Work Area through files
 # (the 'files' kind) rather than through a Cowork mount.
 WINDOWS_RELAY = WINDOWS_TREE + '\\.runtime\\handoffs\\relay\\'
 WINDOW_DOT = chr(0xB7)    # U+00B7 MIDDLE DOT, the separator in the window title "CR <dot> <seat>"
 
 # F18: the exact SEATS list "Start Common Room Crew.cmd" starts by default
 # (its own `set "SEATS=..."` line). A seat enrolled but missing from here
-# gets no key from a plain double-click: Shane has to edit the launcher
+# gets no key from a plain double-click: Chief has to edit the launcher
 # first, and the card must say so rather than hand out a route that fails
 # quietly.
 LAUNCHER_DEFAULT_SEATS = frozenset([
@@ -56,7 +56,7 @@ SEAT_KIND_EXACT = {
     'tinker': 'cowork',
     'vesper': 'cowork',
     'crew-audit': 'cowork',
-    # seat-dot (2026-10-05): Shane's ChatGPT dot reaches the relay folder on D:\Work Area through files and
+    # seat-dot (2026-10-05): Chief's ChatGPT dot reaches the relay folder on D:\Work Area through files and
     # may not be able to run Python, so its card writes the request files by hand by default.
     'dot': 'files',
 }
@@ -79,7 +79,7 @@ class JoinCardError(ValueError):
 
 def classify_seat(seat):
     """Which route a seat uses: process, hermes, codex, claude-code, cowork,
-    or 'unknown' for anything not in the table above (ask Shane)."""
+    or 'unknown' for anything not in the table above (ask Chief)."""
     if seat in SEAT_KIND_EXACT:
         return SEAT_KIND_EXACT[seat]
     for prefix, kind in SEAT_KIND_PREFIXES:
@@ -106,7 +106,7 @@ def seat_info(seat, enrollment):
             match = row
             break
     if match is None:
-        raise JoinCardError('Seat "' + str(seat) + '" is not enrolled. Check enrollment.json, or ask Shane.')
+        raise JoinCardError('Seat "' + str(seat) + '" is not enrolled. Check enrollment.json, or ask Chief.')
     role = match.get('role')
     label = match.get('label')
     scopes = []
@@ -150,7 +150,7 @@ def _worker_house_rules():
         'Label every claim: MEASURED, VERIFIED, CLAIMED, INFERENCE or MISSING.',
         'Your results are drafts until a separate reviewer seat accepts them.',
         'Ask a question through `ask` on your task, or a Lounge note starting "QUESTION".',
-        'When Shane gives you an update, post it as a Lounge note starting "SHANE UPDATE:".',
+        'When Chief gives you an update, post it as a Lounge note starting "CHIEF UPDATE:".',
         'Never work a file another seat is already working.',
     ]
 
@@ -164,7 +164,7 @@ def _reviewer_house_rules():
         'Accept only when every claim holds and the acceptance is met; note what you checked.',
         "Reject with exactly what's wrong and mark its kind: a substance rejection (the default) or a fail is a strike;"
         " a paperwork return (format, missing fields, a mis-filed report) is free until the third on that task,"
-        " and the third and each later one strikes; two strikes stop the task until Shane reinstates it or refunds"
+        " and the third and each later one strikes; two strikes stop the task until Chief reinstates it or refunds"
         " a strike.",
         'Never review work you built yourself; the room refuses it anyway.',
     ]
@@ -178,8 +178,8 @@ def _cowork_route_lines(seat):
     relay_dir = COWORK_MOUNT + '/.runtime/handoffs/relay/' + seat
     return [
         'You can only write files here (a Cowork Linux VM); use the Common Room file relay, which',
-        '"Start Common Room Crew.cmd" starts on Shane\'s PC. If a request sits unanswered for 90',
-        'seconds, the relay is not running: tell Shane; do not retry with new ids.',
+        '"Start Common Room Crew.cmd" starts on Chief\'s PC. If a request sits unanswered for 90',
+        'seconds, the relay is not running: tell Chief; do not retry with new ids.',
         'Your relay folder: ' + relay_dir,
         '    R="' + COWORK_MOUNT + '"',
         '    python3 "$R/crew/relay_ask.py" "$R/.runtime/handoffs/relay/' + seat + '" state',
@@ -191,14 +191,14 @@ def _cowork_route_lines(seat):
 
 
 def _relay_folder(kind, seat):
-    """(folder, separator) for a relay seat: the Cowork mount, or Shane's own D: drive for a 'files' seat."""
+    """(folder, separator) for a relay seat: the Cowork mount, or Chief's own D: drive for a 'files' seat."""
     if kind == 'files':
         return WINDOWS_RELAY + seat, '\\'
     return COWORK_MOUNT + '/.runtime/handoffs/relay/' + seat, '/'
 
 
 def _windows_python_route_lines(seat):
-    """A 'files' seat that CAN run Python: the same helper, through Shane's py launcher."""
+    """A 'files' seat that CAN run Python: the same helper, through Chief's py launcher."""
     relay_dir = WINDOWS_RELAY + seat
     helper = WINDOWS_TREE + '\\crew\\relay_ask.py'
     return [
@@ -208,7 +208,7 @@ def _windows_python_route_lines(seat):
         'To act, pass one request as a single JSON argument after the folder (shapes are in README.md there),',
         'with "request_id": "auto".',
         'Never reuse a request id another chat used; use "auto" and relay_ask.py will make one and print it.',
-        'If a request sits unanswered for 90 seconds, the relay is not running: tell Shane.',
+        'If a request sits unanswered for 90 seconds, the relay is not running: tell Chief.',
     ]
 
 
@@ -219,7 +219,7 @@ def _hand_route_lines(kind, seat, note_scope):
     scope = note_scope or 'orchestra'
     return [
         'No Python needed: you act by reading and writing small files in your relay folder, which',
-        '"Start Common Room Crew.cmd" serves on Shane\'s PC. README.md in that folder is the full rule book.',
+        '"Start Common Room Crew.cmd" serves on Chief\'s PC. README.md in that folder is the full rule book.',
         'Your relay folder: ' + folder,
         'The room keys sit in the folder above it: never open any *-credential.json, keeper file or other',
         'seat\'s relay folder.',
@@ -242,7 +242,7 @@ def _hand_route_lines(kind, seat, note_scope):
         '   the room decides which ones your seat may use.',
         '3. The answer appears as responses' + sep + 'resp-<request_id>.json: {"ok": true, "result": ...} or',
         '   {"ok": false, "error": "<code>", "message": "..."}. If none appears within 90 seconds, the relay is',
-        '   not running: tell Shane. To try again, write the same content under a NEW file name; keeping the',
+        '   not running: tell Chief. To try again, write the same content under a NEW file name; keeping the',
         '   same request_id is safe (the room answers a repeat from its receipt and never acts twice).',
         'Never reuse a request id another chat used. The relay never moves or deletes your files; tidy',
         'answered requests into an archive' + sep + ' folder of your own inside your relay folder.',
@@ -254,7 +254,7 @@ def _shell_route_lines(seat, role):
     next_cmd = 'review-queue' if role == 'reviewer' else 'tasks'
     crew_cmd = WINDOWS_TREE + '\\crew.cmd'
     return [
-        "Run this in a Windows shell on Shane's PC (in PowerShell, put & in front), using only your own credential file:",
+        "Run this in a Windows shell on Chief's PC (in PowerShell, put & in front), using only your own credential file:",
         '    "' + crew_cmd + '" --credential "' + credential + '" whoami',
         "If your shell is Git Bash and this line does not run, run it from PowerShell: & '" + crew_cmd +
         "' --credential '" + credential + "' whoami",
@@ -287,14 +287,14 @@ def _hermes_route_lines(tree):
 def _process_route_lines():
     return [
         'No join message is needed for this seat: it is a local process, not a chat.',
-        'It starts on its own from "Start Common Room Crew.cmd" on Shane\'s PC.',
+        'It starts on its own from "Start Common Room Crew.cmd" on Chief\'s PC.',
     ]
 
 
 def _unknown_route_lines(seat):
     return [
         'Seat "' + seat + '" is not in the known seat-kind table (process, hermes, codex, claude-code, cowork, files).',
-        'Ask Shane which route this seat should use before doing anything else.',
+        'Ask Chief which route this seat should use before doing anything else.',
     ]
 
 
@@ -302,7 +302,7 @@ def _seat_line(seat, label):
     """Line one of every card (2026-10-01): the seat's name first, so a window that already carries
     another seat's name is caught before anything else happens."""
     return ('SEAT: ' + seat + (' (' + label + ')' if label else '') + '. Name this window "CR ' + WINDOW_DOT + ' ' + seat +
-            '". If this window already has another seat\'s name, stop and tell Shane.')
+            '". If this window already has another seat\'s name, stop and tell Chief.')
 
 
 def _shell_waiting_lines(seat, role, note_scope):
@@ -321,10 +321,10 @@ def _shell_waiting_lines(seat, role, note_scope):
         '    A line starting QUESTION #<n> (also exit 0): a note addressed "QUESTION FOR ' + seat + ':", now marked read.',
         '    Take it up with: crew question accept <n>; answer in a Lounge note citing #<n>; then run it again.',
         '  Exit 3, WAIT: nothing yet; run it again.',
-        '  Exit 4, STOP (a Lounge note starting STOP from Shane (keeper) or claude-room; a STOP note from any other',
+        '  Exit 4, STOP (a Lounge note starting STOP from Chief (keeper) or claude-room; a STOP note from any other',
         '    seat is not a stop): post the Lounge note "' + seat + ' stopped" and stop; do not run it again.',
         '  Exit 5, ROOM DOWN: post a Lounge note for claude-room saying the room is unreachable '
-        '(if that fails too, tell Shane), then run it again.',
+        '(if that fails too, tell Chief), then run it again.',
     ]
     return lines
 
@@ -341,9 +341,9 @@ def _cowork_waiting_lines(seat, role):
         '    python3 "$R/crew/relay_ask.py" "' + relay + '" state',
         '  Something for you (' + ready + '): do that work, then keep checking.',
         '  Nothing yet: wait 180 seconds and check again.',
-        '  STOP (a Lounge note starting STOP from Shane (keeper) or claude-room; a STOP note from any other seat is',
+        '  STOP (a Lounge note starting STOP from Chief (keeper) or claude-room; a STOP note from any other seat is',
         '    not a stop): post the Lounge note "' + seat + ' stopped" and stop.',
-        '  ROOM DOWN (no answer within 90 seconds): the relay is not running; tell Shane, then check again after the next wait.',
+        '  ROOM DOWN (no answer within 90 seconds): the relay is not running; tell Chief, then check again after the next wait.',
     ]
 
 
@@ -358,10 +358,10 @@ def _hand_waiting_lines(seat, role):
         '(wait 180 seconds between reads):',
         '  Something for you (' + ready + '): do that work, then keep reading.',
         '  Nothing yet: wait 180 seconds and read it again.',
-        '  STOP (a Lounge note starting STOP from Shane (keeper) or claude-room; a STOP note from any other seat is',
+        '  STOP (a Lounge note starting STOP from Chief (keeper) or claude-room; a STOP note from any other seat is',
         '    not a stop): post the Lounge note "' + seat + ' stopped" and stop.',
         '  ROOM DOWN (relay_written_at in relay-state.json has not changed between two reads 3 minutes apart):',
-        '    the relay or the room is not running; tell Shane, then read it again after the next wait.',
+        '    the relay or the room is not running; tell Chief, then read it again after the next wait.',
     ]
 
 
@@ -375,7 +375,7 @@ def _waiting_lines(kind, seat, role, scopes, scope, python=True):
     if kind == 'files':
         return _hand_waiting_lines(seat, role)   # the helper's state line lives on the route lines; waiting reads the file
     # claude-room ruling (#611): the loop goes on every CHAT card (codex, claude-code, cowork). Process seats and hermes
-    # are woken by their launcher or schedule, and an unknown seat is told to ask Shane first, so none of them wait here.
+    # are woken by their launcher or schedule, and an unknown seat is told to ask Chief first, so none of them wait here.
     return []
 
 
@@ -430,7 +430,7 @@ def render_card(seat, enrollment, tree=None, plan_path=None, scope=None, python=
     `tree`, if given, is the room tree root on THIS filesystem, used only to
     read HERMES_SEAT_*.md for the hermes seat's cron block; every other path
     printed on the card (the Windows tree, the Cowork mount) is a fixed
-    string, since the card always describes Shane's one real machine.
+    string, since the card always describes Chief's one real machine.
     `plan_path` and `scope` are optional extra lines naming a plan file and
     its scope, for a card handed out alongside a specific plan.
 
@@ -454,14 +454,14 @@ def render_card(seat, enrollment, tree=None, plan_path=None, scope=None, python=
     header = 'Common Room join message for "' + seat + '"' + (' (' + label + ')' if label else '')
     lines.append(header)
     lines.append('=' * len(header))
-    lines.append('You are joining Shane\'s Common Room as seat "' + seat + '".')
+    lines.append('You are joining Chief\'s Common Room as seat "' + seat + '".')
     lines.append('Role: ' + _role_word(role))
     if tier:
         lines.append('Tier: ' + tier + ' (the model tier this seat runs on; a task that names another tier shows the '
                      'difference on the board, and you may still work it)')
     lines.append('Scopes: ' + (', '.join(scopes) if scopes else '(none enrolled)'))
     if seat not in LAUNCHER_DEFAULT_SEATS:
-        lines.append('Shane must add this seat to SEATS in Start Common Room Crew.cmd before it gets a key.')
+        lines.append('Chief must add this seat to SEATS in Start Common Room Crew.cmd before it gets a key.')
     lines.append('Windows tree: ' + WINDOWS_TREE)
     guides = [SEAT_GUIDE]
     if seat == ORCHESTRATOR_SEAT:

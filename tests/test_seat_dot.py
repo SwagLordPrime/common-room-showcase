@@ -1,6 +1,6 @@
-"""seat-dot (plan turnons-2026-10-03, job 7; claude-room ruling #1136, approved by Shane 2026-10-05).
+"""seat-dot (plan turnons-2026-10-03, job 7; claude-room ruling #1136, approved by Chief 2026-10-05).
 
-Shane's ChatGPT dot joins as seat `dot`, a worker in the `orchestra` scope. Scopes are immutable except for one
+Chief's ChatGPT dot joins as seat `dot`, a worker in the `orchestra` scope. Scopes are immutable except for one
 thing: an existing scope may GAIN members, appended at room start from the shipped enrollment, never changed,
 reordered or removed. Nothing a seat sends can reach that path. The dot has worker rights and no keeper action,
 and a STOP note from the dot is not a stop."""
@@ -32,7 +32,7 @@ LIVE_ORCHESTRA = ['keeper', 'claude-room', 'astra-room', 'ferrule', 'claude-code
 
 
 def without_dot(enrollment):
-    """The enrollment as Shane's live room has it today (claude-room VERIFIED, #1136): no dot anywhere."""
+    """The enrollment as Chief's live room has it today (claude-room VERIFIED, #1136): no dot anywhere."""
     return dict(enrollment, actors=[a for a in enrollment['actors'] if a['id'] != 'dot'],
                 authorities=[dict(a, members=[m for m in a['members'] if m != 'dot']) for a in enrollment['authorities']])
 
@@ -393,7 +393,7 @@ class EnrollCheckTests(unittest.TestCase):
         spec.loader.exec_module(self.tool)
         self.seats = SEATS + ['dot']
 
-    def test_shanes_room_today_gets_the_shipped_enrollment(self):
+    def test_chiefs_room_today_gets_the_shipped_enrollment(self):
         code, line = self.tool.decide(without_dot(SHIPPED), SHIPPED, self.seats)
         self.assertEqual(code, 3)
         self.assertIn('dot', line)

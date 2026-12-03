@@ -56,8 +56,8 @@ class OrchestraEnrollmentTests(unittest.TestCase):
         with self.assertRaises(CrewError):                     # workers never create root tasks
             worker.command('intake', {'source_namespace': 'estate', 'external_reference': 'ws-2', 'message': msg}, 'intake-ws-2')
 
-    def test_pre_existing_rows_are_exactly_shanes_live_file(self):              # F16, 2026-09-24
-        # sha256 of Shane's live runtime enrollment.json as read 2026-09-23 (canonical JSON; the
+    def test_pre_existing_rows_are_exactly_chiefs_live_file(self):              # F16, 2026-09-24
+        # sha256 of Chief's live runtime enrollment.json as read 2026-09-23 (canonical JSON; the
         # room writes it canonically). Removing the two new actors and the orchestra scope from the
         # shipped file must reproduce it byte for byte. (2026-10-05, seat-dot and notify: dot and notify are
         # removed too (2026-10-30: duet as well); each is a member only of orchestra, which this removes.)

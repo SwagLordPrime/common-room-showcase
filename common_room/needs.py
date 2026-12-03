@@ -1,19 +1,19 @@
-"""Needs Shane: one list of everything in the room that is waiting on the owner (plan turnons-2026-10-03, job panels).
+"""Needs Chief: one list of everything in the room that is waiting on the owner (plan turnons-2026-10-03, job panels).
 
-needs_shane(snapshot) takes the body of /api/state (what the board and the crew client already read) and returns a list of
+needs_chief(snapshot) takes the body of /api/state (what the board and the crew client already read) and returns a list of
 {id, kind, since, summary, action}. It is a pure function of that snapshot: no network, no clock (the 30-minute test
 uses the snapshot's own server_time), no file reads, and it never puts a key, a credential path or file content in any
 field. The board shows the list first on the page, `crew needs` prints it, and the notify job pushes new ids.
 
 The kinds, in the order they are listed:
 
-  stop      The room is STOPPED (stop_all). Shane resumes it.
-  stopped   A task stopped at two strikes. Only Shane can reinstate it or refund a strike.
+  stop      The room is STOPPED (stop_all). Chief resumes it.
+  stopped   A task stopped at two strikes. Only Chief can reinstate it or refund a strike.
   decision  A task waiting on a decision whose decider is the keeper: a root task, or one the keeper sent.
-  question  A Lounge note starting QUESTION that names Shane (or keeper) in its first line, not yet answered.
+  question  A Lounge note starting QUESTION that names Chief (or keeper) in its first line, not yet answered.
   seat      A seat with no active room key that still has open work (delivered, acknowledged or claimed).
   slow      A decision on a helper claude-room sent, or a QUESTION note for claude-room, unanswered for over 30
-            minutes, so Shane sees when the orchestrator is slow.
+            minutes, so Chief sees when the orchestrator is slow.
 
 A QUESTION note counts as answered when a later note or task resolution (resolve_decision or reinstate) from the
 keeper or claude-room cites it as #<seq> (the house habit: "RULING ... answering #1049"). Only visible snapshot
@@ -30,7 +30,7 @@ EXCERPT = 160
 KIND_ORDER = ('stop', 'stopped', 'decision', 'question', 'seat', 'slow')
 OPEN = ('delivered', 'acknowledged', 'claimed')
 CLOSED = ('done', 'cancelled')
-NAMES_SHANE = re.compile(r'\b(shane|keeper)\b', re.I)
+NAMES_CHIEF = re.compile(r'\b(chief|keeper)\b', re.I)
 REVIEW_RETURN = 'Review requires an owner decision'
 # A word that looks like a path into secret places, or a long random token (a room key is 43 url-safe characters).
 SECRET_WORD = re.compile(r'(?i)credential|\.runtime|secrets?[\\/]|_private|\.env\b|keeper-store|vault[\\/]')
@@ -84,13 +84,13 @@ def _item(id, kind, since, summary, action):
 
 def room_needs(snapshot):
     """S0 F4: the list the room worked out for this seat (state['needs'], computed before history details are
-    clipped), or needs_shane() on the snapshot when the room sent none."""
+    clipped), or needs_chief() on the snapshot when the room sent none."""
     items = (snapshot or {}).get('needs')
-    return items if isinstance(items, list) else needs_shane(snapshot)
+    return items if isinstance(items, list) else needs_chief(snapshot)
 
 
-def needs_shane(snapshot, addressed=None):
-    """Everything waiting on Shane in this snapshot of /api/state, most urgent kind first, oldest first within a kind.
+def needs_chief(snapshot, addressed=None):
+    """Everything waiting on Chief in this snapshot of /api/state, most urgent kind first, oldest first within a kind.
 
     `addressed` (A1, 2026-10-24) maps a note's seq to the seat it was delivered to as an addressed question
     (`QUESTION FOR <seat>:`); the room passes it from its own events. Such a question waits on that seat, not on
@@ -109,7 +109,7 @@ def needs_shane(snapshot, addressed=None):
         items.append(_item('stop:' + ('%.3f' % at if isinstance(at, (int, float)) else 'on'), 'stop', at,
                            'The room is STOPPED (by ' + scrub(stop.get('by'), 40) + '): ' + scrub(stop.get('reason')) +
                            '. No AI can claim or finish work until you resume it.',
-                           'When it is safe: crew-shane resume-all  (or the Resume everything button on this board)'))
+                           'When it is safe: crew-chief resume-all  (or the Resume everything button on this board)'))
 
     tasks = snapshot.get('tasks') or []
     for t in tasks:
@@ -119,8 +119,8 @@ def needs_shane(snapshot, addressed=None):
             items.append(_item('stopped:' + tid + ':f' + str(fence), 'stopped', since,
                                'Stopped at two strikes: "' + _title(t) + '" (' + scrub(t.get('recipient'), 40) +
                                '). Last: ' + scrub(t.get('decision') or t.get('failure_note') or t.get('review_note')),
-                               'crew-shane reinstate ' + tid + ' --reason "why it may try again"  (or give one strike '
-                               'back: crew-shane decide ' + tid + ' --refund --response "why")'))
+                               'crew-chief reinstate ' + tid + ' --reason "why it may try again"  (or give one strike '
+                               'back: crew-chief decide ' + tid + ' --refund --response "why")'))
             continue
         if status != 'waiting_decision':
             continue
@@ -131,7 +131,7 @@ def needs_shane(snapshot, addressed=None):
                    scrub(question[len(REVIEW_RETURN):].lstrip(': '))
         else:
             what = scrub(t.get('recipient'), 40) + ' asks on "' + _title(t) + '": ' + scrub(question)
-        answer = 'crew-shane decide ' + tid + ' --response "your answer"'
+        answer = 'crew-chief decide ' + tid + ' --response "your answer"'
         if not helper or t.get('sender') == owner:
             items.append(_item('decision:' + tid + ':f' + str(fence), 'decision', since, what, answer))
         elif t.get('sender') == ORCHESTRATOR and now is not None and since is not None and now - since > SLOW_SECONDS:
@@ -149,8 +149,8 @@ def needs_shane(snapshot, addressed=None):
         seq, scope = n['seq'], n.get('authority_id') or 'orchestra'
         first = (body.splitlines() or [body])[0]
         said = 'QUESTION from ' + scrub(n.get('sender'), 40) + ' (#' + str(seq) + '): ' + scrub(body[len('QUESTION'):].lstrip(' :'))
-        reply = 'crew-shane note ' + scope + ' "answering #' + str(seq) + ': your answer"'
-        if NAMES_SHANE.search(first) and n.get('sender') != owner:
+        reply = 'crew-chief note ' + scope + ' "answering #' + str(seq) + ': your answer"'
+        if NAMES_CHIEF.search(first) and n.get('sender') != owner:
             items.append(_item('question:' + str(seq), 'question', n.get('timestamp'), said,
                                'Answer in the ' + ORCHESTRATOR + ' chat (it posts your answer citing #' + str(seq) +
                                '), or yourself: ' + reply))
@@ -175,7 +175,7 @@ def needs_shane(snapshot, addressed=None):
                            scrub(p.get('label') or pid, 60) + ' has no active room key but holds ' + str(len(work)) +
                            ' open task(s), so that work cannot move.',
                            'Restart the crew so every seat gets a fresh key (Stop Common Room Crew.cmd, then Start Common '
-                           'Room Crew.cmd); if the seat was revoked on purpose, withdraw its work: crew-shane cancel ' +
+                           'Room Crew.cmd); if the seat was revoked on purpose, withdraw its work: crew-chief cancel ' +
                            work[0]['id'] + ' --reason "why"'))
 
     rank = {k: i for i, k in enumerate(KIND_ORDER)}

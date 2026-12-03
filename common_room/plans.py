@@ -1,6 +1,6 @@
 """Plan and decisions files: ONE implementation for the CLI and the owner's board.
 
-`crew plan-approve` / `crew decide-file` (a Command Prompt, Shane types yes) and the board's
+`crew plan-approve` / `crew decide-file` (a Command Prompt, Chief types yes) and the board's
 owner-only `/api/plans`, `/api/plan-approve` and `/api/decisions-apply` both come here, so both
 use the SAME deterministic request ids and intake external references:
 
@@ -13,7 +13,7 @@ A plan approved on the board and then re-run at the CLI (or the reverse) is answ
 room's own receipts and external-reference dedup: nothing is created twice.
 
 Budget envelopes (#5): a plan task may carry `"reserve": true` (at most 3 per plan), marking
-where the orchestrator may add work later without asking Shane again. The room is never told:
+where the orchestrator may add work later without asking Chief again. The room is never told:
 store.py caps EVERY approved (root) task at ROOT_JOB_CAP jobs in total however they are split,
 so the envelope the CLI confirm and the board both state (envelope_lines) is enforced, and the
 receipt lists the reserve keys.
@@ -69,7 +69,7 @@ SCOPE_RE = re.compile(r'[A-Za-z0-9][A-Za-z0-9_-]{0,79}')
 PLAN_FIELDS = {'protocol', 'plan_id', 'title', 'scope', 'tasks'}
 PLAN_TASK_FIELDS = {'key', 'to', 'title', 'body', 'acceptance'}
 PLAN_TASK_OPTIONAL = {'reserve', 'tier', 'effort', 'undoable'}   # reserve: a JSON true when present; A4: tier and effort, strings; A2b: undoable, a JSON true or false
-# A2b: the three words Shane sees for a task's undoable mark, on the CLI confirm and the board (board.js markWords says the same)
+# A2b: the three words Chief sees for a task's undoable mark, on the CLI confirm and the board (board.js markWords says the same)
 MARK_WORDS = {True: 'Undoable', False: "Can't undo", None: "Not marked (counts as can't undo)"}
 
 
@@ -984,7 +984,7 @@ def _write_board_receipt(plans_root, folder, name, receipt, mark):
 
 
 def board_approve(plans_root, payload, client):
-    """POST /api/plan-approve {id, sha256, confirm}: the bytes Shane saw (by
+    """POST /api/plan-approve {id, sha256, confirm}: the bytes Chief saw (by
     hash), confirmed by typing that plan's id, through the same approval as the
     CLI, then the same receipt beside the file."""
     if plans_root is None:

@@ -337,18 +337,18 @@ class MarkTests(QuestionBase):
 
 
 class UnchangedTests(QuestionBase):
-    def test_unaddressed_and_shane_notes_behave_as_before(self):
+    def test_unaddressed_and_chief_notes_behave_as_before(self):
         room = self.start_room()
-        bodies = ['QUESTION FOR SHANE: may I take the Tuesday slot?', 'QUESTION for claude-room: lowercase for',
+        bodies = ['QUESTION FOR CHIEF: may I take the Tuesday slot?', 'QUESTION for claude-room: lowercase for',
                   'QUESTION FOR keeper: owner is not a seat', 'QUESTION FOR q-nobody: no such seat',
                   'QUESTION FOR q-worker-a: asking myself', 'QUESTION FOR Q-WORKER-B: seat names are lowercase',
-                  'QUESTION: plain question', 'SHANE UPDATE: an update', 'A plain note.', 'Second line\nQUESTION FOR q-worker-b: not first']
+                  'QUESTION: plain question', 'CHIEF UPDATE: an update', 'A plain note.', 'Second line\nQUESTION FOR q-worker-b: not first']
         for body in bodies:
             code, out, err = self.run_cli(room, 'q-worker-a', 'note', 'q-scope', body, json_mode=False)
             self.assertEqual(code, 0, err)
             lines = out.strip().splitlines()
             self.assertEqual(lines[0], 'note posted to q-scope')
-            if body.startswith(('QUESTION FOR SHANE', 'QUESTION:', 'SHANE', 'A plain', 'Second')):
+            if body.startswith(('QUESTION FOR CHIEF', 'QUESTION:', 'CHIEF', 'A plain', 'Second')):
                 self.assertEqual(lines, ['note posted to q-scope'], body)                   # exactly as before
             else:
                 self.assertTrue(lines[1].startswith('not delivered as a question'), body)
@@ -361,7 +361,7 @@ class UnchangedTests(QuestionBase):
         self.assertEqual(fold_questions(events), {})
         for seat in Q_SEATS:
             self.assertEqual(self.questions_of(room, seat), [], seat)
-        # The Shane desk still sees its question.
+        # The Chief desk still sees its question.
         from common_room.board import state_body
         needs = state_body(room.server, self.actor(room, 'keeper'))['needs']
         self.assertIn('QUESTION from q-worker-a', ' '.join(i['summary'] for i in needs if i['kind'] == 'question'))
@@ -382,7 +382,7 @@ class UnchangedTests(QuestionBase):
         self.assertEqual({q['seq']: q['state'] for q in self.asked_of(room, 'q-worker-a')}, {local: 'delivered', push: 'delivered'})
         self.assertEqual([e['kind'] for e in self.events(room)].count('question_marked'), 0)
 
-    def test_a_question_to_claude_room_still_goes_slow_for_shane_as_before(self):
+    def test_a_question_to_claude_room_still_goes_slow_for_chief_as_before(self):
         clock = Clock()
         room = self.start_room(clock=clock)
         seq = self.ask(room, 'q-worker-a', 'claude-room', 'Where is the plan?')

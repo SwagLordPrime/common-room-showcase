@@ -222,12 +222,12 @@ aside .panel{margin-bottom:18px}
 .plans{border-left-color:var(--accent)}
 .plans h3{font-size:17px;margin:20px 0 6px}
 .plans h4{font-size:17px;margin:6px 0}
-/* ---- Needs Shane and usage (turnons panels) ---- */
+/* ---- Needs Chief and usage (turnons panels) ---- */
 .needs{border-left-color:var(--alert)}
 .needs-empty{margin:10px 0 0;font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ok)}
 .needs-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
 .need{border:0;border-left:4px solid var(--accent);padding:10px 14px;background:var(--surface-2);overflow-wrap:anywhere}
-/* STOP and stopped in Needs Shane: the same alert block. */
+/* STOP and stopped in Needs Chief: the same alert block. */
 .need-stop,.need-stopped{background:var(--alert);color:var(--on-alert);border-left-color:var(--on-alert)}
 .need-stop .need-kind,.need-stopped .need-kind,.need-stop small,.need-stopped small{color:var(--on-alert)}
 .need-stop code,.need-stopped code{background:var(--on-alert);color:var(--alert);border-color:var(--on-alert)}

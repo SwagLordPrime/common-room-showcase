@@ -598,7 +598,7 @@ class RelayRoleGuardTests(RelayTestCase):
 
 
 class RelayRaceTests(RelayTestCase):
-    """Gate R, third attempt (2026-09-24, authorized by Shane: "fix the relay").
+    """Gate R, third attempt (2026-09-24, authorized by Chief: "fix the relay").
 
     Finding N1/N18: a chat can swap its own relay folders for links at any moment,
     including while the relay is waiting on the room. These tests perform the swap from

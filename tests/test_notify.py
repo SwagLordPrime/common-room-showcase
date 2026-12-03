@@ -1,6 +1,6 @@
-"""notify (plan turnons-2026-10-03): a phone push when something lands on the Needs Shane list. Ships OFF.
+"""notify (plan turnons-2026-10-03): a phone push when something lands on the Needs Chief list. Ships OFF.
 
-A fake ntfy server on 127.0.0.1 stands in for ntfy.sh; needs_shane is a stub (the real one comes with the panels
+A fake ntfy server on 127.0.0.1 stands in for ntfy.sh; needs_chief is a stub (the real one comes with the panels
 job). Covered: missing file, new ids only, de-duplication across a restart, quiet hours, batching, the observer
 seat cannot post, and no topic, key, path or file content in any push body or log line."""
 import io, json, sys, threading, types, unittest
@@ -16,7 +16,7 @@ from tests.helpers import case_dir
 from common_room import notify
 from common_room.crew_client import CrewClient, CrewError
 
-TOPIC = 'fixture-topic-7Qx'          # stands in for Shane's private topic: it must appear nowhere but the URL path
+TOPIC = 'fixture-topic-7Qx'          # stands in for Chief's private topic: it must appear nowhere but the URL path
 TOKEN = 'Zq' * 22                    # 44 url-safe characters, shaped like a room key
 SHIPPED = json.loads((ROOT / 'crew' / 'enrollment-crew-2026-09-24.json').read_text(encoding='utf-8'))
 SEATS = ['claude-room', 'ferrule', 'tinker', 'vesper', 'crew-audit', 'hermes', 'local-a', 'local-b',
@@ -70,7 +70,7 @@ class Clock:
 
 def item(i, summary=None):
     return {'id': 'decision:t' + str(i) + ':f2', 'kind': 'decision', 'since': 1.0,
-            'summary': summary or ('seat asks on job ' + str(i)), 'action': 'crew-shane decide t' + str(i) + ' --response "x"'}
+            'summary': summary or ('seat asks on job ' + str(i)), 'action': 'crew-chief decide t' + str(i) + ' --response "x"'}
 
 
 class Harness:
@@ -116,7 +116,7 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(example['topic'], 'CHANGE-ME')
         with self.assertRaisesRegex(notify.ConfigError, 'example value'):
             notify.load_config(ROOT / 'crew' / 'notify.example.json')
-        self.assertFalse((ROOT / 'crew' / 'notify.json').exists())      # the build never creates Shane's file
+        self.assertFalse((ROOT / 'crew' / 'notify.json').exists())      # the build never creates Chief's file
 
     def test_notify_json_is_ignored_by_git(self):
         lines = (ROOT / '.gitignore').read_text(encoding='utf-8').splitlines()
@@ -158,7 +158,7 @@ class MessageTests(unittest.TestCase):
                         'keeper-credential.json and key ' + TOKEN + ' see Artifacts/orchestra/x.md and C:secret commit '
                         'c4462c3ab18ff235aa7f1dc89747060bd3fb2978')
         body = notify.message([nasty])
-        for leak in ('\\', '/', 'credential.json', TOKEN, 'crew-shane', '--response', 'C:secret'):
+        for leak in ('\\', '/', 'credential.json', TOKEN, 'crew-chief', '--response', 'C:secret'):
             self.assertNotIn(leak, body)
         self.assertIn('[path]', body)
         self.assertIn('[hidden]', body)
@@ -257,7 +257,7 @@ class CycleTests(unittest.TestCase):
         h.items = [item(1, 'see ' + TOKEN + ' in D:\\Work Area\\x\\.runtime\\handoffs\\keeper-credential.json')]
         h.cycle()
         everything = ' '.join(p['body'] + p['title'] for p in h.ntfy.posts) + ' '.join(h.lines)
-        for leak in (TOPIC, TOKEN, 'credential', '\\', h.ntfy.url, 'crew-shane'):
+        for leak in (TOPIC, TOKEN, 'credential', '\\', h.ntfy.url, 'crew-chief'):
             self.assertNotIn(leak, everything)
 
     def test_a_damaged_state_file_is_set_aside_not_trusted(self):
@@ -300,11 +300,11 @@ class ObserverSeatTests(unittest.TestCase):
         cfg.write_text(json.dumps({'server': ntfy.url, 'topic': TOPIC}), encoding='utf-8')
         seen = []
 
-        def needs_shane(snapshot):          # stands in for common_room.needs (the panels job)
+        def needs_chief(snapshot):          # stands in for common_room.needs (the panels job)
             seen.append(snapshot['server_time'])
             return [item(1)]
         fake = types.ModuleType('common_room.needs')
-        fake.needs_shane = needs_shane
+        fake.needs_chief = needs_chief
         sys.modules['common_room.needs'] = fake
         self.addCleanup(sys.modules.pop, 'common_room.needs', None)
         state_dir = case_dir('notify-e2e-state')
@@ -315,7 +315,7 @@ class ObserverSeatTests(unittest.TestCase):
         self.assertEqual(notify.main(args, out=out.append), 0)
         self.assertEqual(len(seen), 2)
         self.assertEqual(len(ntfy.posts), 1)
-        self.assertEqual(out, ['notify: 1 new item(s) on the Needs Shane list.', 'notify: pushed 1 item(s).'])
+        self.assertEqual(out, ['notify: 1 new item(s) on the Needs Chief list.', 'notify: pushed 1 item(s).'])
 
     def test_without_needs_py_it_says_so_and_sends_nothing(self):
         ntfy = FakeNtfy()

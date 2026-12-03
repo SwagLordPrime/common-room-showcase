@@ -1,5 +1,5 @@
 """`crew`: a friendly command-line tool for any shell-capable seat on the Common Room
-(Claude Code, Hermes Agent, Codex, Shane himself).
+(Claude Code, Hermes Agent, Codex, Chief himself).
 
 Usage:
     python -B -m common_room.crew [--credential PATH | --as ACTOR] [--room-root DIR]
@@ -65,7 +65,7 @@ def resolve_as_actor(actor, room_root):
     anything that can read one can read them all. It refuses unless the launcher
     that started this seat already said, via COMMON_ROOM_SEAT, that this IS that
     seat, and --as keeper additionally refuses without an interactive terminal,
-    since only Shane at a keyboard should casually reach for the owner seat."""
+    since only Chief at a keyboard should casually reach for the owner seat."""
     if type(actor) is not str or not ACTOR_RE.fullmatch(actor):
         raise CrewError('config', 'Actor name must be a bounded lowercase identifier.')
     seat = os.environ.get('COMMON_ROOM_SEAT')
@@ -75,7 +75,7 @@ def resolve_as_actor(actor, room_root):
                          'set COMMON_ROOM_SEAT=' + actor + ' if this really is your seat, or use --credential '
                          'with an explicit path).')
     if actor == 'keeper' and not sys.stdin.isatty():
-        raise CrewError('config', '--as keeper refused: it needs an interactive terminal (Shane at the '
+        raise CrewError('config', '--as keeper refused: it needs an interactive terminal (Chief at the '
                          'keyboard). From a script or another seat, use --credential with an explicit path.')
     room_root = Path(room_root).resolve()
     candidate = (room_root / (actor + '-credential.json')).resolve()
@@ -202,9 +202,9 @@ WATCH_STOP_CHARS = 200
 WATCH_LINE_MAX = 280             # the whole line stays under 300 characters
 WATCH_RETRY_CODES = {'unavailable', 'unauthenticated', 'config', 'error'}
 STOP_NOTE = re.compile(r'\s*STOP\b')
-QUESTION_LOOKALIKE = re.compile(r'\s*QUESTION\s+FOR\s+(?!SHANE\b)\S', re.I)   # A1: a near miss of QUESTION FOR <seat>:
+QUESTION_LOOKALIKE = re.compile(r'\s*QUESTION\s+FOR\s+(?!CHIEF\b)\S', re.I)   # A1: a near miss of QUESTION FOR <seat>:
 QUESTION_MARK_NAMES = {'read': 'read', 'accept': 'accepted', 'check': 'checked'}
-WATCH_STOP_SENDERS = ('keeper', 'claude-room')   # RUN_RULES: only Shane (keeper) or the orchestrator may stop the room by note
+WATCH_STOP_SENDERS = ('keeper', 'claude-room')   # RUN_RULES: only Chief (keeper) or the orchestrator may stop the room by note
 
 
 def _max_wait(text):
@@ -376,11 +376,11 @@ def build_parser():
     cd = sub.add_parser('card')
     cd.add_argument('seat')
 
-    sa = sub.add_parser('stop-all', help='Keeper only (crew-shane stop-all): pause every authority, write the STOP file and post '
+    sa = sub.add_parser('stop-all', help='Keeper only (crew-chief stop-all): pause every authority, write the STOP file and post '
                                          'a STOP: note, so every waiting seat stops.')
     sa.add_argument('--reason', required=True, help='Why; it goes in the STOP: note every seat sees.')
     sa.add_argument('--request-id')
-    ra = sub.add_parser('resume-all', help='Keeper only (crew-shane resume-all): undo stop-all and post a RESUME: note.')
+    ra = sub.add_parser('resume-all', help='Keeper only (crew-chief resume-all): undo stop-all and post a RESUME: note.')
     ra.add_argument('--reason')
     ra.add_argument('--request-id')
 
@@ -389,7 +389,7 @@ def build_parser():
     us.add_argument('--seat', type=_usage_seat, help='Only this seat.')
     us.add_argument('--days', type=_usage_days, help='Only the last N days (default: everything).')
 
-    sub.add_parser('login', help='Owner only (crew-shane login): put the owner key on the Windows clipboard for '
+    sub.add_parser('login', help='Owner only (crew-chief login): put the owner key on the Windows clipboard for '
                                  'the board, wait for Enter, then clear the clipboard. Never prints the key.')
 
     br = sub.add_parser('branch', help='Give a task its own clean copy of the code: a worktree <root>/<task-key> on a new '
@@ -408,7 +408,7 @@ def build_parser():
                    help='Give up with WAIT after this long (default %d, at most %d, so it fits inside a '
                         '10-minute tool call).' % (WATCH_DEFAULT_WAIT, WATCH_MAX_WAIT))
 
-    sub.add_parser('needs', help="Read-only: everything waiting on Shane that this seat can see (the board's Needs Shane "
+    sub.add_parser('needs', help="Read-only: everything waiting on Chief that this seat can see (the board's Needs Chief "
                                  'list), each with the exact line or click. Exit 0 when nothing needs him, 2 when '
                                  'something does (2 is also what a mistyped command exits with), 1 when the room refused '
                                  'or could not be reached. --json prints the items.')
@@ -450,7 +450,7 @@ def _task_row(task, server_time):
         'id': task['id'], 'short_id': short_id(task['id']), 'status': task['status'],
         'recipient': task['recipient'], 'title': task['title'],
         'lease_remaining': remaining, 'failed_attempts': task['failed_attempts'],
-        'needs_shane': task['status'] == 'waiting_decision',
+        'needs_chief': task['status'] == 'waiting_decision',
         **{k: task[k] for k in ('tier', 'effort', 'tier_mismatch') if task.get(k)},   # A4: only on tagged tasks
     }
 
@@ -472,7 +472,7 @@ def cmd_tasks(client, state, args):
 def _task_line(row):
     remaining = row['lease_remaining']
     lease_text = 'no lease' if remaining is None else ('expired' if remaining <= 0 else str(int(remaining)) + 's left')
-    flag = ' NEEDS SHANE' if row['needs_shane'] else ''
+    flag = ' NEEDS CHIEF' if row['needs_chief'] else ''
     tier = ' ' + tier_text(row) if tier_text(row) else ''   # A4: nothing on an untagged task
     return '{}  {:<16}  {:<16}  {}  [{}] failed={}{}{}'.format(
         row['short_id'], row['status'], row['recipient'], row['title'], lease_text, row['failed_attempts'], flag, tier)
@@ -489,7 +489,7 @@ def cmd_review_queue(client, state, args):
 def cmd_show(client, state, args):
     tid = resolve_task_id(state, args.task)
     task = CrewClient.task_in(state, tid)
-    task = dict(task, needs_shane=task['status'] == 'waiting_decision')
+    task = dict(task, needs_chief=task['status'] == 'waiting_decision')
     history = [{'seq': h['seq'], 'actor': h['actor'], 'kind': h['kind'], 'detail': h['detail']}
                for h in state.get('history', []) if h['task_id'] == tid]
     result = {'task': task, 'history': history}
@@ -571,7 +571,7 @@ GATE_LIST_MAX = 10              # rows of one kind listed before "and N more"
 
 
 def find_estate_root(start):
-    """The folder above `start` that holds an Artifacts/ folder (D:\\Work Area on Shane's PC), or None."""
+    """The folder above `start` that holds an Artifacts/ folder (D:\\Work Area on Chief's PC), or None."""
     start = Path(start)
     for folder in [start] + list(start.parents):
         if (folder / 'Artifacts').is_dir():
@@ -1046,7 +1046,7 @@ def cmd_ask(client, state, args):
     client.command('wait_decision', {'task_id': tid, 'fence': held['fence'], 'question': question}, request_id)
     status = current_task(client, tid)['status']
     result = {'task_id': tid, 'status': status, 'request_id': request_id}
-    return result, ['task ' + tid + ' now waiting on Shane\'s decision']
+    return result, ['task ' + tid + ' now waiting on Chief\'s decision']
 
 
 def cmd_review(client, state, args):
@@ -1303,13 +1303,13 @@ def cmd_decide_file(client, state, args):
     return result, lines
 
 
-STOPPED_ANSWERABLE_BY = 'stopped: only Shane can reinstate (use action reinstate)'
+STOPPED_ANSWERABLE_BY = 'stopped: only Chief can reinstate (use action reinstate)'
 # 2026-10-01 (crew-cli, core-strikes finding #571): once refunds exist the line above is incomplete. It stays byte for
 # byte as it was, because other tools and tests key on it; this note says the rest and is printed after it.
-STOPPED_NOTE = ('stopped at two strikes: only the owner (Shane) can reinstate it (crew-shane reinstate) or refund one strike '
-                '(crew-shane decide --refund); its sender cannot refund it, and a plain decision cannot erase a strike')
+STOPPED_NOTE = ('stopped at two strikes: only the owner (Chief) can reinstate it (crew-chief reinstate) or refund one strike '
+                '(crew-chief decide --refund); its sender cannot refund it, and a plain decision cannot erase a strike')
 NOTES_SCOPE_NOTE = ('only the last 100 notes the room returns to this actor are considered here; an '
-                     'older QUESTION or SHANE UPDATE note may not appear.')
+                     'older QUESTION or CHIEF UPDATE note may not appear.')
 
 
 def cmd_questions(client, state, args):
@@ -1317,7 +1317,7 @@ def cmd_questions(client, state, args):
     task_rows = []
     for t in tasks:
         is_helper = t.get('parent_id') is not None
-        # F11: two recorded failures stop a task until Shane reinstates it --
+        # F11: two recorded failures stop a task until Chief reinstates it --
         # resolve_decision is refused at that point, so it is no longer
         # "answerable" the normal way, by owner or by the helper's sender.
         stopped_note = None
@@ -1332,7 +1332,7 @@ def cmd_questions(client, state, args):
             'answerable_by': answerable_by, 'stopped_note': stopped_note,
         })
     notes = [n for n in state.get('notes', [])
-             if n['body'].startswith('QUESTION') or n['body'].startswith('SHANE UPDATE')]
+             if n['body'].startswith('QUESTION') or n['body'].startswith('CHIEF UPDATE')]
     if args.since is not None:
         notes = [n for n in notes if n['seq'] > args.since]
     note_rows = [{'seq': n['seq'], 'sender': n['sender'], 'scope': n.get('authority_id'), 'body': n['body']}
@@ -1413,7 +1413,7 @@ def copy_to_clipboard(text):
     (which other processes can read). An empty string clears the clipboard. clip.exe is
     named by its full System32 path so a clip.exe in the current folder is never run."""
     if os.name != 'nt':
-        raise CrewError('config', 'login uses the Windows clipboard; run crew-shane login on the PC.')
+        raise CrewError('config', 'login uses the Windows clipboard; run crew-chief login on the PC.')
     try:
         data = text.encode('ascii')
     except (AttributeError, UnicodeError) as exc:
@@ -1432,9 +1432,9 @@ def cmd_login(client, state, args):
     """Owner only: the key goes to the clipboard for the board's Room access key box, and is
     cleared after Enter (or an interrupt). The key itself is never printed."""
     if state['actor']['id'] != 'keeper' or state['actor']['role'] != 'owner':
-        raise CrewError('forbidden', 'login is for the owner seat only (crew-shane login).')
+        raise CrewError('forbidden', 'login is for the owner seat only (crew-chief login).')
     if not sys.stdin.isatty():
-        raise CrewError('config', 'login needs an interactive terminal (Shane at the keyboard).')
+        raise CrewError('config', 'login needs an interactive terminal (Chief at the keyboard).')
     origin = client._participant.origin
     copy_to_clipboard(client._participant.token)
     try:
@@ -1625,7 +1625,7 @@ HANDLERS = {
 }
 
 
-# needs (turnons-2026-10-03, job panels): the board's Needs Shane list on the command line. The list comes from
+# needs (turnons-2026-10-03, job panels): the board's Needs Chief list on the command line. The list comes from
 # common_room/needs.py applied to this seat's own /api/state, so it is the same list the board shows that seat.
 NEEDS_EXIT = 2
 
@@ -1635,9 +1635,9 @@ def cmd_needs(client, state, args):
     from .ollama_worker import CentralTime
     items = room_needs(state)
     if not items:
-        return items, ['Nothing needs Shane.']
+        return items, ['Nothing needs Chief.']
     central = CentralTime()
-    lines = ['Needs Shane: ' + str(len(items)) + ' item(s), oldest first within each kind.']
+    lines = ['Needs Chief: ' + str(len(items)) + ' item(s), oldest first within each kind.']
     for n, item in enumerate(items, 1):
         when = central.local(item['since']).strftime('%Y-%m-%d %H:%M') + ' CT' if item['since'] is not None else 'time unknown'
         lines += ['{}. [{}] since {}  {}'.format(n, item['kind'], when, item['summary']), '   do: ' + item['action'],
@@ -1935,7 +1935,7 @@ def run_with_client(client, args):
             print(line)
         return 0
     state = client.state()
-    if args.cmd == 'needs':               # exit 2 when something needs Shane, so a script can test it
+    if args.cmd == 'needs':               # exit 2 when something needs Chief, so a script can test it
         items, lines = cmd_needs(client, state, args)
         for line in ([canonical(items)] if args.json else lines):
             print(line)

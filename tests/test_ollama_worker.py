@@ -989,11 +989,11 @@ class WorkerTests(unittest.TestCase):
         self.assertEqual(self.worker_status()['gpu_calendar']['state'], 'ok')
 
     def test_gpu_calendar_is_added_to_the_workers_own_windows(self):
-        path = self.calendar_file(self.cal_window('daily', '16:00', '17:00', 'shane', 'Shane evening'))
+        path = self.calendar_file(self.cal_window('daily', '16:00', '17:00', 'chief', 'Chief evening'))
         worker = self.worker(gpu_calendar=path)         # own windows: the defaults (11:30, 14:30, 20:50)
         t = self.task()
         for moment, window in [(cdt(2026, 9, 23, 11, 40), 'GPU desk (midday)'),      # own window only
-                               (cdt(2026, 9, 23, 16, 10), 'Shane evening'),          # calendar window only
+                               (cdt(2026, 9, 23, 16, 10), 'Chief evening'),          # calendar window only
                                (cdt(2026, 9, 23, 20, 55), 'nightly index')]:         # own again
             self.clock.t = moment
             with self.subTest(moment=moment):
@@ -1241,7 +1241,7 @@ class WorkerTests(unittest.TestCase):
 
 
 class RootPrefixTests(unittest.TestCase):
-    """Added by root 2026-09-23 while writing Shane's guide: a task may name the read root
+    """Added by root 2026-09-23 while writing Chief's guide: a task may name the read root
     itself ('Lab Notes/04_Log/x.md', 'Artifacts/y.md'), which is how people write paths."""
     def test_root_name_prefix_selects_that_root(self):
         base = case_dir('worker-prefix')

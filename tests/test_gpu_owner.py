@@ -1,6 +1,6 @@
 """The shared GPU calendar is wired to the two local workers (tasks gpu-owner and gpu-owner-decouple, plan turnons-2026-10-03).
 
-Shane approved the location D:\\Work Area\\Artifacts\\shared\\gpu-calendar.json and ruled that the two "GPU desk"
+Chief approved the location D:\\Work Area\\Artifacts\\shared\\gpu-calendar.json and ruled that the two "GPU desk"
 windows belong to BATCH. He edits that file by hand and this suite is the switch-over gate, so NOTHING HERE READS IT:
 a missing or edited calendar can never fail the suite. What is tested instead:
   - both worker configs name the shared path, and the worker's own config reader hands it back;
@@ -29,7 +29,7 @@ EXAMPLE = ROOT / 'crew' / 'gpu-calendar.example.json'
 
 
 def desk_owners(windows):
-    """The owners of the windows labelled 'GPU desk...'. Shane's ruling: they all belong to batch."""
+    """The owners of the windows labelled 'GPU desk...'. Chief's ruling: they all belong to batch."""
     return sorted({w.owner for w in windows if w.label.startswith('GPU desk')})
 
 
@@ -121,9 +121,9 @@ class FixtureCalendarTests(GuardedCase):
 
     def test_the_owner_rule_tells_a_wrong_calendar_from_the_ruling(self):
         right = gc.load_calendar(self.fixture('batch')[0])
-        wrong = gc.load_calendar(self.fixture('shane')[0])
+        wrong = gc.load_calendar(self.fixture('chief')[0])
         self.assertEqual(desk_owners(right), ['batch'])
-        self.assertEqual(desk_owners(wrong), ['shane'])
+        self.assertEqual(desk_owners(wrong), ['chief'])
         self.assertNotEqual(desk_owners(right), desk_owners(wrong))
 
     def test_correcting_the_desk_owners_changes_no_window_time_or_label(self):

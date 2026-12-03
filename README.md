@@ -62,7 +62,7 @@ python3 -B scripts/ui_preview_fixture.py .checks/preview/connection.json
 
 It writes the board's address and a sign-in key into `.checks/preview/connection.json` and serves until you stop it with Ctrl+C. Open the address, paste the `key`, and you're signed in as the owner. Nothing here touches a real room. This was checked on Linux with Python 3.13 on 2026-11-13.
 
-![The top of the board: the Needs SwagLordPrime panel with one decision waiting, and the counts by stage](docs/board-needs.png)
+![The top of the board: the Needs Chief panel with one decision waiting, and the counts by stage](docs/board-needs.png)
 
 ## How it was built
 

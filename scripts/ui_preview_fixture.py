@@ -74,7 +74,7 @@ def main(connection):
     fence = claim(t, 'astra-room')
     s.execute(people['astra-room'], 'wait_decision', {'task_id': t, 'fence': fence,
                                                       'question': 'One library folder for movies and shows, or two separate folders?'}, rid('ask'))
-    for who, body in (('claude-room', 'SHANE UPDATE: finance plan can wait until the gym build lands.'),
+    for who, body in (('claude-room', 'CHIEF UPDATE: finance plan can wait until the gym build lands.'),
                       ('local-b', 'Picked up the gym questions task; drafting now.'),
                       ('tinker', 'QUESTION: should reviews cite line numbers for Markdown tables too?')):
         s.execute(people[who], 'note', {'authority_id': 'orchestra', 'body': body}, rid('note'))

@@ -4,11 +4,11 @@ the shared room folder every Cowork chat can read.
 With a store, the room writes keeper's credential ({origin, token, actor_id, expires_at})
 to the store and leaves only a stub with no key in keeper-credential.json. Every reader of
 that file refuses the stub with one clear message (crew_client.load_credential); only
-`crew --as keeper` (the crew-shane launcher: COMMON_ROOM_SEAT=keeper and an interactive
+`crew --as keeper` (the crew-chief launcher: COMMON_ROOM_SEAT=keeper and an interactive
 terminal) reads the store, through keeper_loader.
 
 Honest limit: Credential Manager keeps the key out of the folder and away from the chats,
-not away from Shane's own Windows user. A program running as that user can still ask for it.
+not away from Chief's own Windows user. A program running as that user can still ask for it.
 
 This module imports cleanly anywhere; only WinCredStore needs Windows. MemoryStore is the
 in-process stand-in the tests use.
@@ -20,10 +20,10 @@ from .protocol import canonical, decode_request
 
 STUB_KEY = 'stored_in'
 STUB_VALUE = 'windows-credential-manager'
-STUB_NOTE = 'The owner key is not kept in this folder. Shane: run crew-shane on the PC.'
+STUB_NOTE = 'The owner key is not kept in this folder. Chief: run crew-chief on the PC.'
 STUB_REFUSAL = ('The owner key is kept in Windows Credential Manager, not in this folder. '
-                'Shane: run crew-shane on the PC.')
-UNAVAILABLE = 'The owner key is in Windows Credential Manager; run crew-shane on the PC.'
+                'Chief: run crew-chief on the PC.')
+UNAVAILABLE = 'The owner key is in Windows Credential Manager; run crew-chief on the PC.'
 MISSING = 'No owner key is stored in Windows Credential Manager for this room; start the room again.'
 CREDENTIAL_FIELDS = {'origin', 'token', 'actor_id', 'expires_at'}
 CODES = {'unavailable', 'missing', 'too_large', 'write_failed', 'read_failed', 'invalid'}
@@ -154,7 +154,7 @@ class WinCredStore:
         cred.Flags = 0
         cred.Type = CRED_TYPE_GENERIC
         cred.TargetName = self.target
-        cred.Comment = 'Common Room owner key (written by the room; read by crew-shane)'
+        cred.Comment = 'Common Room owner key (written by the room; read by crew-chief)'
         cred.CredentialBlobSize = len(blob)
         cred.CredentialBlob = ctypes.cast(buffer, ctypes.POINTER(ctypes.c_ubyte))
         cred.Persist = CRED_PERSIST_LOCAL_MACHINE
@@ -267,7 +267,7 @@ def store_for_writing(kind, root):
 
 
 def store_for_reading(root):
-    """The store crew-shane reads. Module level so tests can replace it."""
+    """The store crew-chief reads. Module level so tests can replace it."""
     if os.name != 'nt':
         raise VaultError('unavailable', UNAVAILABLE)
     return WinCredStore(target_for(root))

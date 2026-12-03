@@ -157,13 +157,13 @@ function renderStop(){
 
 }
 
-// Needs Shane (turnons panels): the list common_room/needs.py puts in /api/state as `needs`, first on the page. Text only.
+// Needs Chief (turnons panels): the list common_room/needs.py puts in /api/state as `needs`, first on the page. Text only.
 const NEED_KINDS={stop:'Room stopped',stopped:'Stopped at two strikes',decision:'Your decision',question:'Question for you',seat:'Seat without a key',slow:'Waiting on claude-room'};
 const ct=epoch=>new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(epoch*1000))+' CT';
 function renderNeeds(){
  const items=Array.isArray(state.needs)?state.needs:[],owner=state.actor.role==='owner';
  $('needs-count').textContent=items.length?items.length+(items.length===1?' item':' items'):'';
- $('needs-empty').hidden=items.length>0;$('needs-empty').textContent=owner?'Nothing needs you.':'Nothing needs Shane.';
+ $('needs-empty').hidden=items.length>0;$('needs-empty').textContent=owner?'Nothing needs you.':'Nothing needs Chief.';
  $('needs-list').replaceChildren(...items.map(i=>{const li=el('li',undefined,'need need-'+i.kind);li.dataset.needId=i.id;
   li.append(el('span',NEED_KINDS[i.kind]||i.kind,'need-kind'),el('p',i.summary,'need-summary'),el('code',i.action,'need-action'));
   if(typeof i.since==='number')li.append(el('small','Since '+ct(i.since)));return li;}));
@@ -178,7 +178,7 @@ function renderUsage(data){
  if(!seats.length)out.push(el('p','No worker jobs recorded in the last 7 days.','muted'));
  else{const table=el('table',undefined,'usage-table'),head=el('tr');head.append(el('th','Seat'),el('th','Today'),el('th','Last 7 days'));table.append(head);
   for(const s of seats){const row=el('tr');row.append(el('td',s.seat+' ('+s.kind+')'),el('td',tally(s.today)),el('td',tally(s.week)));table.append(row);}out.push(table);}
- if(data?.skipped)out.push(el('p',data.skipped+' damaged usage line(s) skipped; crew-shane usage lists them.','warning'));
+ if(data?.skipped)out.push(el('p',data.skipped+' damaged usage line(s) skipped; crew-chief usage lists them.','warning'));
  $('usage').replaceChildren(...out);
 }
 async function loadUsage(force){
@@ -250,7 +250,7 @@ function render(){
 
  $('board').replaceChildren(...columns.map(([name,statuses,epithet])=>{const col=el('section',undefined,'column');col.dataset.column=name;const items=visible.filter(t=>statuses.includes(t.status));const h=el('h2',name);h.append(el('b',String(items.length)));h.setAttribute('aria-label',name);col.append(h,el('p',epithet,'epithet'));if(!items.length)col.append(el('p','Quiet here for now.','empty'));
 
- for(const t of items){const c=el('article',undefined,'card');c.append(el('span',t.kind==='handoff.record'&&t.status==='draft'?'queued':t.status,'task-status'),el('h3',t.title),el('p',t.body),el('small',t.sender+' → '+t.recipient));c.dataset.taskId=t.id;const a=state.authorities.find(a=>a.id===t.authority_id);c.append(el('small','Scope: '+t.authority_id));c.append(el('small','Mark: '+markWords(t.undoable),'task-mark'));if(t.tier||t.effort)c.append(el('small','Tier: '+(t.tier||'-')+' · effort '+(t.effort||'-')+(t.tier_mismatch?' · '+t.recipient+' is labelled '+t.tier_mismatch:''),t.tier_mismatch?'warning':undefined));if(t.intake)c.append(el('small','Request: '+t.intake.source_namespace+' / '+t.intake.external_reference));if(a?.revoked||a?.paused)c.append(el('p',a.revoked?'Scope revoked · work refused':'Scope paused · waiting for owner resume','warning'));if(t.lease&&t.lease.until<=state.server_time)c.append(el('p','Lease expired · no current worker claim','warning'));if(t.decision)c.append(el('p','Needs Shane: '+t.decision,'warning'));if(t.decision_response)c.append(el('p','Recorded decision: '+t.decision_response));if(t.review_note)c.append(el('p','Review: '+t.review_note));if(t.result_body)c.append(el('p',t.result_body));if(t.status==='cancelled')c.append(el('p','Cancelled by '+t.cancelled_by+': '+t.cancel_note,'warning'));
+ for(const t of items){const c=el('article',undefined,'card');c.append(el('span',t.kind==='handoff.record'&&t.status==='draft'?'queued':t.status,'task-status'),el('h3',t.title),el('p',t.body),el('small',t.sender+' → '+t.recipient));c.dataset.taskId=t.id;const a=state.authorities.find(a=>a.id===t.authority_id);c.append(el('small','Scope: '+t.authority_id));c.append(el('small','Mark: '+markWords(t.undoable),'task-mark'));if(t.tier||t.effort)c.append(el('small','Tier: '+(t.tier||'-')+' · effort '+(t.effort||'-')+(t.tier_mismatch?' · '+t.recipient+' is labelled '+t.tier_mismatch:''),t.tier_mismatch?'warning':undefined));if(t.intake)c.append(el('small','Request: '+t.intake.source_namespace+' / '+t.intake.external_reference));if(a?.revoked||a?.paused)c.append(el('p',a.revoked?'Scope revoked · work refused':'Scope paused · waiting for owner resume','warning'));if(t.lease&&t.lease.until<=state.server_time)c.append(el('p','Lease expired · no current worker claim','warning'));if(t.decision)c.append(el('p','Needs Chief: '+t.decision,'warning'));if(t.decision_response)c.append(el('p','Recorded decision: '+t.decision_response));if(t.review_note)c.append(el('p','Review: '+t.review_note));if(t.result_body)c.append(el('p',t.result_body));if(t.status==='cancelled')c.append(el('p','Cancelled by '+t.cancelled_by+': '+t.cancel_note,'warning'));
 
  const detail=el('details'),summary=el('summary','Acceptance & artifacts');detail.append(summary,el('p',t.acceptance));for(const ref of t.result_refs||[]){
 
@@ -364,7 +364,7 @@ setInterval(()=>{if(state&&!document.hidden&&!busy&&!document.querySelector('.ca
 
 for(const id of ['search','filter-status','filter-recipient','filter-scope'])$(id).addEventListener('input',()=>{if(state)render();});
 
-$('needs-shane').onclick=()=>{$('filter-status').value='needs';render();};
+$('needs-chief').onclick=()=>{$('filter-status').value='needs';render();};
 
 $('usage-refresh').onclick=()=>loadUsage(true);
 

@@ -53,7 +53,7 @@ class HandWrittenRelayCardTests(unittest.TestCase):
                 self.assertIn(self.join_cards.COWORK_MOUNT + '/.runtime/handoffs/relay/' + seat, hand)
                 self.assertIn('post the Lounge note "' + seat + ' stopped" and stop', hand)
                 flat = ' '.join(hand.split())
-                self.assertIn('a Lounge note starting STOP from Shane (keeper) or claude-room', flat)
+                self.assertIn('a Lounge note starting STOP from Chief (keeper) or claude-room', flat)
                 self.assertIn('a STOP note from any other seat is not a stop', flat)
 
     def test_the_shapes_are_valid_json_in_the_relay_readme_form(self):
@@ -80,7 +80,7 @@ class HandWrittenRelayCardTests(unittest.TestCase):
         example = re.search(r'for example (\S+), and name', ' '.join(hand.split())).group(1)
         self.assertTrue(REQUEST_ID.fullmatch(example), example)
 
-    def test_the_dot_card_writes_files_by_hand_on_shanes_own_disk(self):
+    def test_the_dot_card_writes_files_by_hand_on_chiefs_own_disk(self):
         self.assertEqual(self.join_cards.classify_seat('dot'), 'files')
         card = self.card('dot')
         self.assertEqual(card, self.card('dot', python=False))                 # by hand is the dot's default

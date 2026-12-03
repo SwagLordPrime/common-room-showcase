@@ -1,6 +1,6 @@
 """Owner recovery of an exhausted task, and the result that an owner decision must not destroy.
 
-Added 2026-09-13 (plumb) on Shane's instruction, with Astra unavailable. These tests cover
+Added 2026-09-13 (plumb) on Chief's instruction, with Astra unavailable. These tests cover
 two changes and one deliberate non-change:
 
   * new action `reinstate` - a separate, written, logged owner act that clears the failure

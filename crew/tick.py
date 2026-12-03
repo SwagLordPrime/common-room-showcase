@@ -4,7 +4,7 @@ One cheap relay round trip answers "is there work for this seat right now?" so a
 firing can end at once (exit 3) instead of spending a whole session on an empty room. It also
 holds an advisory per-seat session lock, so a scheduled run and a live chat never act as the
 same seat at once, and it tracks (in a small file it owns) which Lounge notes and which set of
-"questions for Shane" this seat has already surfaced, so a phone alert only fires once per new
+"questions for Chief" this seat has already surfaced, so a phone alert only fires once per new
 question. Python 3.8+, stdlib only, so it runs inside the Cowork Linux VM exactly like
 crew/relay_ask.py, which it imports directly (never re-implementing the relay wire protocol).
 
@@ -33,17 +33,17 @@ and, when present, opened for write and truncated in place instead.
 An orchestrator's own open task counts as work when it is new (delivered), when this tool has not
 yet recorded it as seen, or when it or any helper under it changed status since `seen --all` last
 recorded them. An open question from one of its own helpers (which it answers itself, or escalates
-to Shane through QUESTIONS.md) follows the same rule: work until `seen --all` records it, then quiet
+to Chief through QUESTIONS.md) follows the same rule: work until `seen --all` records it, then quiet
 until that helper's status or its question text changes. So a task that only waits (a reserve
-task, a workstream whose helpers are still working, a helper question escalated to Shane) goes
+task, a workstream whose helpers are still working, a helper question escalated to Chief) goes
 quiet after `seen --all`, and wakes the seat again as soon as something moves. A session that
 still has its own work to continue should NOT run `seen --all` at the end, so the next check
 wakes it again.
 
-`seen` only decides what wakes the seat. It never changes `questions_for_shane` or its digest:
+`seen` only decides what wakes the seat. It never changes `questions_for_chief` or its digest:
 that list is every task waiting on a decision this seat cannot answer, plus every Lounge note
 starting QUESTION (while it is in the room's latest-100 window) that `answered --note-seq N` has
-not yet recorded as answered. Recording an answer when Shane was already notified of the list
+not yet recorded as answered. Recording an answer when Chief was already notified of the list
 carries that notification forward, so one question fewer is not a new batch for his phone.
 
 `lock --holder auto` makes a holder for this session alone (<seat>-<UTC time>-<random>), takes the
@@ -53,7 +53,7 @@ anyone holds an unexpired lock.
 
 <relay-folder> is .../tree/.runtime/handoffs/relay/<seat>; the seat is the folder's own name.
 
-Exit codes for `check`: 0 there is work (or a new question for Shane), 3 idle (nothing to do),
+Exit codes for `check`: 0 there is work (or a new question for Chief), 3 idle (nothing to do),
 4 another session holds the session lock, 5 relay trouble: the relay did not answer the state
 request in time, refused it, or left relay-state.json missing, no newer than before, or with an
 age outside [-max-age, max-age] widened by the round trip (the relay's clock and this one differ).
@@ -71,7 +71,7 @@ import relay_ask  # local module: the one place that knows the relay's wire prot
 STATE_NAME = 'relay-state.json'
 TICK_STATE_NAME = 'tick-state.json'
 LOCK_NAME = 'session.lock'
-FLAGGED_PREFIXES = ('QUESTION', 'SHANE UPDATE')
+FLAGGED_PREFIXES = ('QUESTION', 'CHIEF UPDATE')
 AUTO_HOLDER = 'auto'
 
 EXIT_WORK, EXIT_IDLE, EXIT_BUSY, EXIT_RELAY = 0, 3, 4, 5
@@ -295,7 +295,7 @@ def _is_question_note(note):
 
 
 def compute_orchestrator(state, tick_state):
-    """Returns (items, questions_for_shane) for the orchestrator role. `state` is the
+    """Returns (items, questions_for_chief) for the orchestrator role. `state` is the
     parsed relay-state.json content; `tick_state` is this tool's own small memory."""
     me = _me(state)
     last_seen = tick_state.get('seen_note_seq', 0)
@@ -347,7 +347,7 @@ def compute_orchestrator(state, tick_state):
         if not _answerable_helper(t, me):
             questions.append({'task_id': t.get('id'), 'from': t.get('sender'), 'question': t.get('decision') or ''})
     for n in notes:
-        # seen never hides a question from Shane: only `answered` does.
+        # seen never hides a question from Chief: only `answered` does.
         if _is_question_note(n) and n.get('seq') not in answered:
             questions.append({'note_seq': n.get('seq'), 'from': n.get('sender'), 'question': n.get('body')})
     return items, questions
@@ -355,7 +355,7 @@ def compute_orchestrator(state, tick_state):
 
 def compute_chat(state):
     """A3: chat lines to this seat that are not yet marked handled (relay-state's chat.inbox, present only while
-    the chat is ON). They are work for this seat, never a question for Shane and never a flagged note; reading them
+    the chat is ON). They are work for this seat, never a question for Chief and never a flagged note; reading them
     here, or the stale-state refresh above, marks nothing."""
     chat = state.get('chat')
     if not isinstance(chat, dict):
@@ -470,7 +470,7 @@ def cmd_check(folder, role, holder, timeout, max_age):
         new_questions = False
 
     result = {'seat': seat_of(folder), 'role': role, 'work': bool(items), 'items': items,
-              'questions_for_shane': questions, 'questions_digest': digest,
+              'questions_for_chief': questions, 'questions_digest': digest,
               'new_questions': new_questions, 'relay_state_age_seconds': age}
     chat = compute_chat(state) if role == 'orchestrator' else None
     if chat is not None:
@@ -533,8 +533,8 @@ def cmd_seen(folder, note_seq=None, everything=False):
 
 
 def cmd_answered(folder, note_seq):
-    """Record that Shane's answer to the QUESTION note `note_seq` was passed on, so it leaves
-    questions_for_shane. When Shane was already notified of the list as it stood, the notification
+    """Record that Chief's answer to the QUESTION note `note_seq` was passed on, so it leaves
+    questions_for_chief. When Chief was already notified of the list as it stood, the notification
     is carried forward to the shorter list: a question fewer is not a new batch for his phone."""
     path = join(folder, TICK_STATE_NAME)
     current = _read_json_file(path)

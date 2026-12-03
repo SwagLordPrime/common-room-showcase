@@ -2,7 +2,7 @@
 
 Before: every poll (every 20 s) called client.connect(), a fresh /api/login, and the old session was never logged
 out. A session lives up to 900 s after its last use and board.py refuses every login once 256 are live, so about
-seven watching seats filled the room's table and locked every seat, and Shane's board, out (findings #1230, #1232,
+seven watching seats filled the room's table and locked every seat, and Chief's board, out (findings #1230, #1232,
 #1233, ruling #1235).
 
 Now: a watch connects once and reuses that session on every poll; it reconnects only when the room answers

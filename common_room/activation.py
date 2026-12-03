@@ -300,7 +300,7 @@ def owner_line(room):
     if status is None:
         downgraded=getattr(room,'keeper_downgraded_from',None)
         return downgrade_warning(downgraded,room.root)+'\n'+login if downgraded else login
-    if status['fallback_reason'] is None:return 'Owner key: Windows Credential Manager (sign in to the board with: crew-shane login)'
+    if status['fallback_reason'] is None:return 'Owner key: Windows Credential Manager (sign in to the board with: crew-chief login)'
     return 'WARNING: the owner key could not be stored in Windows Credential Manager ('+status['fallback_reason']+'); it is in keeper-credential.json as before.\n'+login
 
 def room_lines(room):

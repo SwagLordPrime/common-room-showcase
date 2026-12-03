@@ -8,7 +8,7 @@ from .store import FIELDS, fold_questions, question_state
 from .build_identity import source_identity
 from .crew_client import CrewError
 from .plans import OwnerRoomClient, board_apply_decisions, board_approve, board_listing
-from .needs import needs_shane
+from .needs import needs_chief
 from . import chat as chat_rules
 WEB=Path(__file__).resolve().parents[1]/'web'
 STATIC={'/status':('status.html','text/html; charset=utf-8'),'/static/status.js':('status.js','text/javascript; charset=utf-8'),'/static/recovery.js':('recovery.js','text/javascript; charset=utf-8'),'/':('index.html','text/html; charset=utf-8'),'/static/board.js':('board.js','text/javascript; charset=utf-8'),'/static/board.css':('board.css','text/css; charset=utf-8'),'/static/fonts/oswald-latin-var.woff2':('fonts/oswald-latin-var.woff2','font/woff2'),'/static/fonts/noto-serif-jp-900-hub-subset.woff2':('fonts/noto-serif-jp-900-hub-subset.woff2','font/woff2'),'/static/fonts/share-tech-mono-latin.woff2':('fonts/share-tech-mono-latin.woff2','font/woff2')}
@@ -289,7 +289,7 @@ def renewal_note(server,actor,authorities,tasks):
                       '). Your new key is already in effect: your crew tools re-read your own credential file, so there is '
                       'nothing to do. Scope '+(', '.join(scopes) or 'none')+'; plan '+(', '.join(plans) or 'not known to the room')+
                       '. Your current join card: crew card '+actor.id+' (a relay seat asks '+
-                      ('Shane' if actor.id=='claude-room' else 'claude-room or Shane')+' to run it).'))
+                      ('Chief' if actor.id=='claude-room' else 'claude-room or Chief')+' to run it).'))
 
 def renewal_clear(server,actor):
     """A4: the seat's first command on this instance means it has carried on with the new key: its note is done."""
@@ -316,7 +316,7 @@ def state_body(server,actor):
     if server.credential_policy:
         for person in people:
             issued=any(a.id==person['id'] and server.credential_policy.valid(k,now) for k,a in server.tokens.items())
-            person['key_active']=issued  # turnons panels: the Needs Shane list reads this, not the contact wording
+            person['key_active']=issued  # turnons panels: the Needs Chief list reads this, not the contact wording
             # A4: an idle seat whose key is fine used to read "stale or key inactive"; the two cases are now told apart.
             person['contact']=('Key issued; handshake pending' if issued else 'No active key') if person['id'] not in contact else ('Credential contact active; assistant identity unverified' if issued and now-contact[person['id']]<=60 else 'Credential contact stale; key active' if issued else 'Key inactive since last contact')
             declaration=getattr(server,'enrollment',{}).get(person['id'])
@@ -341,7 +341,7 @@ def state_body(server,actor):
     if renewed is not None:body['room_renewed']=renewed
     # S0 F4: needs reads #seq citations in history details, so it is worked out before those details are clipped.
     # A1: needs also learns which notes are questions addressed to a seat, from the events, not from this body.
-    body['needs']=needs_shane(body,addressed={seq:q['to'] for seq,q in questions.items()})  # turnons panels: everything waiting on Shane, from this same view (common_room/needs.py)
+    body['needs']=needs_chief(body,addressed={seq:q['to'] for seq,q in questions.items()})  # turnons panels: everything waiting on Chief, from this same view (common_room/needs.py)
     for row in body['history']:
         if row['task_id'] in quiet and isinstance(row['detail'],str):row['detail']=row['detail'][:STATE_DETAIL_LIMIT]
     if pair is not None and not hide_chat and pair['scope'] in allowed:body['chat']=chat_rules.state_view(events,pair,actor,now)   # A3: ON only

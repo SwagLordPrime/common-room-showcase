@@ -172,7 +172,7 @@ class LayoutTests(DuetTestCase):
         self.assertEqual(scrub(text), text)
         guard(text.encode('utf-8'))
         for needle in ('requests/', 'resp-<request_id>.json', 'resp-invalid-', 'mirror/board.json', '150', '6 minutes',
-                       'SHANE UPDATE: answering #<n> (by text, via duet): ', 'review', 'request_id_reused', 'not_yours',
+                       'CHIEF UPDATE: answering #<n> (by text, via duet): ', 'review', 'request_id_reused', 'not_yours',
                        '--reused-<first 8 characters of request_sha256>.json', 'resp-invalid-req--1.json',
                        'ALWAYS check that `request_file` and `request_sha256`', '"performed": true', '"kind"',
                        'Questions addressed to duet', 'invalid-` or `qmark-`', 'Windows device name'):
@@ -192,9 +192,9 @@ class LayoutTests(DuetTestCase):
             for field in fields:
                 self.assertIn('"' + field + '"', text, operation + ' needs ' + field)
 
-    def test_readme_carries_the_shane_desk_block_word_for_word(self):
+    def test_readme_carries_the_chief_desk_block_word_for_word(self):
         guide = (Path(__file__).resolve().parents[1] / 'DUET_SEAT_2026-10-30.md').read_text(encoding='utf-8')
-        block = guide.split('## The Shane desk\n\n', 1)[1].split('\n\n## ', 1)[0]
+        block = guide.split('## The Chief desk\n\n', 1)[1].split('\n\n## ', 1)[0]
         self.assertIn('CARRYING #<n>', block)
         self.assertIn(block, duet_relay.DUET_README_TEMPLATE)
         self.assertNotIn('never overwrites', guide)
@@ -554,7 +554,7 @@ class HandoffTests(DuetTestCase):
                          'builder': None, 'parent_id': None, 'authority_id': 'orchestra', 'fence': 1,
                          'failed_attempts': 0, 'body': 'do it', 'acceptance': 'check it', 'kind': 'handoff.record',
                          'lease': {'holder': 'duet', 'fence': 1, 'until': 5.0, 'extra': 'x'},
-                         'intake': {'source_namespace': 'shane', 'external_reference': 'REF-SECRET-CHAT'},
+                         'intake': {'source_namespace': 'chief', 'external_reference': 'REF-SECRET-CHAT'},
                          'result_body': 'OTHER BODY', 'decision': 'D', 'review_note': 'R', 'owner': 'keeper'},
                 'events': [{'seq': 3, 'kind': 'task_finished', 'actor': 'vesper', 'timestamp': 9.0,
                             'payload': {'changes': {'result_body': 'EVENT PAYLOAD'}}, 'sha256': 'f' * 64}]}
@@ -574,7 +574,7 @@ class HandoffTests(DuetTestCase):
     def test_receipt_has_no_intake_reference_and_no_events(self):
         self.make()
         self.client.handoff_result = {'version': 1, 'task_id': TASK_MINE, 'authority_id': 'orchestra', 'parent_id': None,
-                                      'chain_depth': 0, 'source_namespace': 'shane', 'external_reference': 'REF-SECRET',
+                                      'chain_depth': 0, 'source_namespace': 'chief', 'external_reference': 'REF-SECRET',
                                       'sender': 'claude-room', 'owner': 'keeper', 'recipient': 'duet', 'builder': None,
                                       'reviewer': None, 'status': 'done', 'fence': 3, 'lease': None,
                                       'artifacts': [{'path': 'results/' + 'ab' * 24 + '.txt', 'sha256': 'ab' * 32}],
@@ -781,7 +781,7 @@ class MirrorTests(DuetTestCase):
         self.assertEqual(mirror['participants'], [{'id': 'duet', 'role': 'worker', 'contact_age_s': 4}])
         mine = [t for t in mirror['tasks'] if t['id'] == TASK_MINE][0]
         self.assertEqual(mine['lease'], {'holder': 'duet', 'until': 1500.0})
-        self.assertTrue(mine['needs_shane'])
+        self.assertTrue(mine['needs_chief'])
         self.assertEqual(mine['authority_id'], 'orchestra')
         for banned in ('deadbeef', '50263', 'session', 'secret detail', 'room_renewed', 'sha256', 'PRIVATE BODY'):
             self.assertNotIn(banned, text)

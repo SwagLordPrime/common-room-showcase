@@ -853,7 +853,7 @@ class Worker:
         return status
 
     def _write_status(self, result):
-        """<seat>-status.json: what Shane needs to see why a task sits; never tokens or content."""
+        """<seat>-status.json: what Chief needs to see why a task sits; never tokens or content."""
         now = self.clock()
         previous = self._status()
         status = {'version': 1, 'seat': self.seat, 'actor': self.actor, 'model': self.model,
@@ -1032,7 +1032,7 @@ class Worker:
     def _refuse(self, task, state, spec, reason, kind):
         fence = self._hold(task, state)
         self._log('input_refused', task_id=task['id'], input=short(spec, 200), reason=short(reason, 300), kind=kind)
-        question = ('Input refused: %s - %s. No model call was made and no strike was recorded. Needs Shane: correct '
+        question = ('Input refused: %s - %s. No model call was made and no strike was recorded. Needs Chief: correct '
                     'the INPUT line or the file (paths are relative to a read root; text files only), then resolve or '
                     're-issue the task.' % (short(spec, 300), reason))
         return self._ask(task['id'], fence, question, kind)
@@ -1071,7 +1071,7 @@ class Worker:
             fence = self._hold(task, state)
             question = ('Prompt does not fit the model context: estimated %d prompt tokens (UTF-8 bytes / 3, rounded up) '
                         '+ num_predict %d = %d, above num_ctx %d. No model call was made and no strike was recorded. '
-                        'Needs Shane: name fewer or shorter inputs (#L<a>-L<b> ranges) or raise num_ctx for this worker, '
+                        'Needs Chief: name fewer or shorter inputs (#L<a>-L<b> ranges) or raise num_ctx for this worker, '
                         'then resolve to retry.' % (estimate, self.num_predict, estimate + self.num_predict, self.num_ctx))
             return self._ask(task_id, fence, question, 'context_too_small')
         blocked = self._rate_block(now)
@@ -1173,7 +1173,7 @@ class Worker:
             if reply.get('done_reason') == 'length':
                 question = ('Local model spent its whole output budget without an answer (done_reason length; %s; '
                             'num_predict %d). A thinking model may have used it all on thinking. No strike was recorded '
-                            'and nothing was saved. Needs Shane: raise num_predict (and num_ctx to match) for this worker, '
+                            'and nothing was saved. Needs Chief: raise num_predict (and num_ctx to match) for this worker, '
                             'or use a non-thinking model, then resolve to retry.' % (measured(stats), self.num_predict))
                 return self._ask(task_id, fence, question, 'output_budget_spent')
             body = ('Local model returned empty or non-text output (model %s via Ollama; %s%s). One failure strike '

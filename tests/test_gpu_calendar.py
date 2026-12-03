@@ -26,7 +26,7 @@ def calendar(*windows, **extra):
     return dict({'protocol': 'gpu-calendar/1', 'windows': list(windows)}, **extra)
 
 
-def window(days, start, end, owner='shane', label=None):
+def window(days, start, end, owner='chief', label=None):
     row = {'days': days, 'start': start, 'end': end, 'owner': owner}
     if label is not None:
         row['label'] = label
@@ -121,7 +121,7 @@ class CalendarTests(unittest.TestCase):
 
     # -- the quiet question -----------------------------------------------------------------
     def test_is_quiet_and_span(self):
-        windows = self.windows(window('weekdays', '11:30', '12:05', 'shane', 'GPU desk'))
+        windows = self.windows(window('weekdays', '11:30', '12:05', 'chief', 'GPU desk'))
         wed = lambda h, m: cdt(2026, 9, 23, h, m)                           # a Wednesday (CDT)
         self.assertTrue(gc.is_quiet(wed(11, 30), windows, self.central))      # start is inside
         self.assertTrue(gc.is_quiet(wed(12, 4), windows, self.central))
@@ -129,7 +129,7 @@ class CalendarTests(unittest.TestCase):
         self.assertFalse(gc.is_quiet(wed(11, 29), windows, self.central))
         self.assertFalse(gc.is_quiet(cdt(2026, 9, 26, 11, 40), windows, self.central))      # Saturday
         hit = gc.quiet_window(wed(11, 20), windows, 600, self.central)         # 11:20 + 10 min touches 11:30
-        self.assertEqual((hit.label, hit.owner), ('GPU desk', 'shane'))
+        self.assertEqual((hit.label, hit.owner), ('GPU desk', 'chief'))
         self.assertEqual(hit.end - hit.start, 35 * 60)
         self.assertIsNone(gc.quiet_window(wed(11, 19), windows, 600, self.central))
         self.assertIsNone(gc.quiet_window(wed(11, 40), [], 600, self.central))

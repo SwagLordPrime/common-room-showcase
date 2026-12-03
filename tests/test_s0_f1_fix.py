@@ -284,7 +284,7 @@ class F4NeedsCitationTests(unittest.TestCase):
         self.assertNotIn('question:%d' % qseq, ids)
         crew_items, _ = __import__('common_room.crew', fromlist=['cmd_needs']).cmd_needs(None, state, None)
         self.assertNotIn('question:%d' % qseq, [i['id'] for i in crew_items])
-        self.assertNotIn('question:%d' % qseq, [i['id'] for i in getattr(needs, 'room_needs', needs.needs_shane)(state)])
+        self.assertNotIn('question:%d' % qseq, [i['id'] for i in getattr(needs, 'room_needs', needs.needs_chief)(state)])
 
 
 class F5HelperInputsTests(unittest.TestCase):

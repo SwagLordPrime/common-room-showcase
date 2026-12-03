@@ -172,7 +172,7 @@ class CancelTests(DelegationFixture):
     def test_cancel_keeps_recorded_failures(self):
         # 2026-09-24 (root, after verification F3): a two-strike helper is stopped work; only the
         # owner withdraws it. The sender is refused so it cannot re-issue the same work with a
-        # fresh budget without Shane.
+        # fresh budget without Chief.
         parent, lease, child = self.exhausted_helper()
         self.error('budget', lambda: self.cancel(self.builder, child, 'Two strikes; withdrawing it.'))
         after = self.cancel(self.owner, child, 'Two strikes; withdrawing it.')

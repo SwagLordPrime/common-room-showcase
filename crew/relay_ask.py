@@ -1,7 +1,7 @@
 """Helper for a chat that can only reach the room through files (a Cowork chat's shell).
 
 Writes one request into this seat's relay folder the safe way (temporary name, then rename),
-waits for the relay on Shane's PC to answer, and prints the answer. Python 3.8+, stdlib only,
+waits for the relay on Chief's PC to answer, and prints the answer. Python 3.8+, stdlib only,
 so it runs inside the Cowork Linux shell as well as on Windows. It never talks to the room
 itself and never reads a credential: the relay does the work as the folder's own seat.
 

@@ -7,7 +7,7 @@ the claude-code seats and a new scope `orchestra-b` (the 09-24 orchestra members
     python3 crew/make_orchestra_b.py <tree>
 
 It reads only the two NON-secret enrollment files, never a credential, and refuses to overwrite an
-existing output. Then Shane starts the crew once with the line it prints. Python 3.8+, stdlib only.
+existing output. Then Chief starts the crew once with the line it prints. Python 3.8+, stdlib only.
 """
 import json, sys
 from pathlib import Path
@@ -64,7 +64,7 @@ def main(argv=None):
         return 2
     out.write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
     print('Wrote ' + str(out))
-    print('Give Shane this line for a Command Prompt (once; after that he double-clicks as usual):')
+    print('Give Chief this line for a Command Prompt (once; after that he double-clicks as usual):')
     print('    cd /d "' + WINDOWS_TREE + '" && "Start Common Room Crew.cmd" --enrollment .runtime\\handoffs\\'
           + OUTPUT.name)
     print('From then on use scope "' + NEW_SCOPE + '" in plans and --scope ' + NEW_SCOPE + ' on join cards.')

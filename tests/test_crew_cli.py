@@ -210,13 +210,13 @@ class CrewCLITests(CrewCLIBase):
         code, out, err = self.run_cli(room, 'crew-worker-a', 'tasks', '--all')
         self.assertEqual(code, 0, err)
         row = next(t for t in json.loads(out)['tasks'] if t['id'] == task_id)
-        self.assertTrue(row['needs_shane'])
+        self.assertTrue(row['needs_chief'])
 
         code, out, err = self.run_cli(room, 'keeper', 'decide', task_id, '--response', 'Use markdown.')
         self.assertEqual(code, 0, err)
         self.assertEqual(json.loads(out)['status'], 'delivered')
 
-    def test_reject_records_strike_and_needs_shane(self):
+    def test_reject_records_strike_and_needs_chief(self):
         room = self.start_room()
         task_id = self.intake(room)
         self.run_cli(room, 'crew-worker-a', 'ack', task_id)
@@ -231,7 +231,7 @@ class CrewCLITests(CrewCLIBase):
         code, out, err = self.run_cli(room, 'keeper', 'show', task_id)
         shown = json.loads(out)
         self.assertEqual(shown['task']['failed_attempts'], 1)
-        self.assertTrue(shown['task']['needs_shane'])
+        self.assertTrue(shown['task']['needs_chief'])
 
     def test_worker_cannot_review_own_work_and_non_owner_cannot_intake(self):
         room = self.start_room()
@@ -964,8 +964,8 @@ class StopAllTests(UpgradeCLIBase):
         self.assertIn('Everyone stop.', line)
         self.assertLessEqual(len(line.strip()), 300)
 
-    def test_crew_shane_help_text_mentions_the_new_commands(self):
-        text = (Path(__file__).resolve().parents[1] / 'crew-shane.cmd').read_text(encoding='ascii')
+    def test_crew_chief_help_text_mentions_the_new_commands(self):
+        text = (Path(__file__).resolve().parents[1] / 'crew-chief.cmd').read_text(encoding='ascii')
         for word in ('stop-all', 'resume-all', 'usage'):
             self.assertIn(word, text)
 
@@ -1105,7 +1105,7 @@ class UsageTests(UpgradeCLIBase):
 
 
 class QuestionsStoppedTextTests(UpgradeCLIBase):
-    OLD = 'stopped: only Shane can reinstate (use action reinstate)'
+    OLD = 'stopped: only Chief can reinstate (use action reinstate)'
 
     def stopped_task(self, room):
         task_id = self.intake(room)

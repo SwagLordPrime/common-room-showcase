@@ -51,7 +51,7 @@ class StopFixture(DelegationFixture):
     def paused(self):
         return {k: a['paused'] for k, a in self.authorities().items()}
 
-    def stop(self, reason='Shane pressed the red button.', actor=None, key=None):
+    def stop(self, reason='Chief pressed the red button.', actor=None, key=None):
         return self.call(actor or self.owner, 'stop_all', {'reason': reason}, key)
 
     def resume(self, payload=None, actor=None, key=None):
@@ -65,15 +65,15 @@ class StopFixture(DelegationFixture):
 class StopAllTests(StopFixture):
     def test_stop_pauses_every_authority_writes_the_flag_and_posts_the_note(self):
         self.assertEqual(self.paused(), {'work': False, 'orch': False, 'extra': False})
-        done = self.stop('Shane pressed the red button.')
+        done = self.stop('Chief pressed the red button.')
         self.assertEqual(self.paused(), {'work': True, 'orch': True, 'extra': True})
         self.assertEqual(done['flag'], 'written')
         flag = json.loads(self.flag.read_text(encoding='utf-8'))
         self.assertEqual(set(flag), {'by', 'at', 'reason'})
-        self.assertEqual((flag['by'], flag['reason']), ('owner', 'Shane pressed the red button.'))
+        self.assertEqual((flag['by'], flag['reason']), ('owner', 'Chief pressed the red button.'))
         self.assertRegex(flag['at'], r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$')
         self.assertEqual(sorted(a for a, _, _ in self.notes('STOP:')), ['extra', 'orch', 'work'])
-        for _, body, actor in self.notes('STOP:'): self.assertEqual((body, actor), ('STOP: Shane pressed the red button.', 'owner'))
+        for _, body, actor in self.notes('STOP:'): self.assertEqual((body, actor), ('STOP: Chief pressed the red button.', 'owner'))
         # one command, several events, one receipt: the receipt points at the last event
         self.assertEqual(len(done['seqs']), 6)
         self.assertEqual(done['seq'], done['seqs'][-1])

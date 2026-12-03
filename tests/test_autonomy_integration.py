@@ -178,7 +178,7 @@ class LauncherTests(unittest.TestCase):
                     seen.setdefault(rel, []).append(own[1])
         self.assertEqual(seen[LAUNCHER], ['room', 'relay', 'local-a', 'notify', 'duet', 'agent-%%S'])   # local-b out (D9)
         self.assertEqual(seen[RELAY], ['relay'])
-        # No launched module runs outside keepalive (the one bare room line is an echo for Shane).
+        # No launched module runs outside keepalive (the one bare room line is an echo for Chief).
         for rel in (LAUNCHER, RELAY):
             for n, line in code(rel):
                 if re.search(r'-m common_room\.(activation|relay|ollama_worker|agent_worker|notify|duet_relay)\b', line):
@@ -537,7 +537,7 @@ ANCHORS = {
          'common_room.ollama_worker --config crew\\local-a.json --loop',
     # seat-truth (D9): local-b gets no window; the line that started it is now a remark.
     109: 'rem local-b is out of the run (D9): its enrollment row and crew\\local-b.json stay, it gets no window.',
-    # notify (2026-10-05): the phone-push window, only when Shane's crew\notify.json exists.
+    # notify (2026-10-05): the phone-push window, only when Chief's crew\notify.json exists.
     111: 'if exist "crew\\notify.json" start "CRCREW notify" /min "%PY%" -X utf8 -B -m common_room.keepalive --name '
          'notify -- -X utf8 -B -m common_room.notify --loop',
     # duet (2026-10-30): the Drive relay window, only when crew\\duet.json exists. Every line below moved down by two.

@@ -108,7 +108,7 @@ class PlanCLIBase(unittest.TestCase):
 
     def make_two_strike_task(self, room, worker='plan-worker-a'):
         """A task with two recorded failures: status waiting_decision, the
-        failure budget exhausted, only Shane's `reinstate` can move it again."""
+        failure budget exhausted, only Chief's `reinstate` can move it again."""
         task_id = self.intake(room, to=worker)
         self.assertEqual(self.run_cli(room, worker, 'ack', task_id)[0], 0)
         self.assertEqual(self.run_cli(room, worker, 'claim', task_id, '--seconds', '300')[0], 0)
@@ -551,7 +551,7 @@ class DecideFileTests(PlanCLIBase):
 # ---------------------------------------------------------------------------
 
 class QuestionsTests(PlanCLIBase):
-    def test_lists_waiting_tasks_and_question_and_shane_update_notes(self):
+    def test_lists_waiting_tasks_and_question_and_chief_update_notes(self):
         room = self.start_room()
         t1 = self.make_waiting_task(room, 'plan-worker-a', 'Which format?')
 
@@ -562,7 +562,7 @@ class QuestionsTests(PlanCLIBase):
         question_seq = json.loads(out)['notes'][-1]['seq']
         code, out, err = self.run_cli(room, 'keeper', 'note', 'plan-scope-one', 'Just chatting, not a question.')
         self.assertEqual(code, 0, err)
-        code, out, err = self.run_cli(room, 'keeper', 'note', 'plan-scope-one', 'SHANE UPDATE: new priority.')
+        code, out, err = self.run_cli(room, 'keeper', 'note', 'plan-scope-one', 'CHIEF UPDATE: new priority.')
         self.assertEqual(code, 0, err)
 
         code, out, err = self.run_cli(room, 'keeper', 'questions')
@@ -575,7 +575,7 @@ class QuestionsTests(PlanCLIBase):
 
         bodies = [n['body'] for n in data['notes']]
         self.assertIn('QUESTION: what about X?', bodies)
-        self.assertIn('SHANE UPDATE: new priority.', bodies)
+        self.assertIn('CHIEF UPDATE: new priority.', bodies)
         self.assertNotIn('Just chatting, not a question.', bodies)
 
         code, out, err = self.run_cli(room, 'keeper', 'questions', '--since', str(question_seq))
@@ -583,7 +583,7 @@ class QuestionsTests(PlanCLIBase):
         data2 = json.loads(out)
         bodies2 = [n['body'] for n in data2['notes']]
         self.assertNotIn('QUESTION: what about X?', bodies2)
-        self.assertIn('SHANE UPDATE: new priority.', bodies2)
+        self.assertIn('CHIEF UPDATE: new priority.', bodies2)
 
     def test_flags_helper_tasks_as_answerable_by_owner_or_sender(self):
         room = self.start_room()
@@ -621,7 +621,7 @@ class QuestionsTests(PlanCLIBase):
         self.assertEqual(code, 0, err)
         data = json.loads(out)
         row = next(t for t in data['tasks'] if t['id'] == task_id)
-        self.assertEqual(row['answerable_by'], 'stopped: only Shane can reinstate (use action reinstate)')
+        self.assertEqual(row['answerable_by'], 'stopped: only Chief can reinstate (use action reinstate)')
         self.assertNotEqual(row['answerable_by'], 'owner')
 
     def test_two_strike_helper_task_also_flagged_stopped_over_sender(self):  # F11
@@ -644,7 +644,7 @@ class QuestionsTests(PlanCLIBase):
         data = json.loads(out)
         row = next(t for t in data['tasks'] if t['id'] == helper_id)
         self.assertTrue(row['is_helper'])
-        self.assertEqual(row['answerable_by'], 'stopped: only Shane can reinstate (use action reinstate)')
+        self.assertEqual(row['answerable_by'], 'stopped: only Chief can reinstate (use action reinstate)')
 
     def test_notes_output_states_it_only_covers_the_last_100(self):  # F11
         room = self.start_room()
@@ -758,7 +758,7 @@ class CrewCardTests(PlanCLIBase):
         code, out, err = self.run_cli(room, 'keeper', 'card', 'hermes')
         self.assertEqual(code, 0, err)
         card = json.loads(out)['card']
-        self.assertIn('You are the Common Room seat "hermes" on Shane\'s PC.', card)
+        self.assertIn('You are the Common Room seat "hermes" on Chief\'s PC.', card)
         self.assertNotIn('could not be read from the tree root', card)
 
 

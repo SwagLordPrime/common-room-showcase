@@ -1,4 +1,4 @@
-"""A2 D9 + D10 (task tdfb5fc501, 2026-10-24; Shane's decisions of 2026-10-19).
+"""A2 D9 + D10 (task tdfb5fc501, 2026-10-24; Chief's decisions of 2026-10-19).
 
 D9 "Yes, retire it": local-b stops starting and gets no key. Shown by reading the launcher, never by running it.
 D10 "Yes, undoable only": dot (Rune) may accept or reject undoable work only. Its power comes from a review stand-in

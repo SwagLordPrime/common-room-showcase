@@ -1,6 +1,6 @@
-"""Needs Shane and the usage panel (plan turnons-2026-10-03, job panels).
+"""Needs Chief and the usage panel (plan turnons-2026-10-03, job panels).
 
-  * common_room/needs.py: needs_shane(snapshot) lists everything waiting on Shane as {id, kind, since, summary, action},
+  * common_room/needs.py: needs_chief(snapshot) lists everything waiting on Chief as {id, kind, since, summary, action},
     one kind at a time below, with ids that hold still while the condition holds and nothing secret in any field.
   * the board serves that list in /api/state as `needs`, shows it first on the page ('Nothing needs you.' when empty),
     and shows the owner a usage panel from GET /api/usage (the workers' usage/*.jsonl, per USAGE_FORMAT.md).
@@ -53,9 +53,9 @@ def snapshot(tasks=(), notes=(), history=(), participants=(), stop=None):
             'history': list(history), 'participants': [person('keeper', 'owner')] + list(participants)}
 
 
-class NeedsShaneKinds(unittest.TestCase):
+class NeedsChiefKinds(unittest.TestCase):
     def needs(self, snap):
-        return needs_module().needs_shane(snap)
+        return needs_module().needs_chief(snap)
 
     def only(self, snap, kind):
         items = self.needs(snap)
@@ -72,13 +72,13 @@ class NeedsShaneKinds(unittest.TestCase):
         item = self.only(snapshot(stop={'active': True, 'by': 'keeper', 'at': NOW - 60, 'reason': 'Lunch.'}), 'stop')
         self.assertEqual((item['id'], item['since']), ('stop:%.3f' % (NOW - 60), NOW - 60))
         self.assertIn('STOPPED', item['summary']); self.assertIn('Lunch.', item['summary'])
-        self.assertIn('crew-shane resume-all', item['action'])
+        self.assertIn('crew-chief resume-all', item['action'])
 
     def test_a_root_task_waiting_on_the_keeper_is_a_decision(self):
         item = self.only(snapshot([task('t1')], history=[event('t1', 50), event('t1', 9)]), 'decision')
         self.assertEqual((item['id'], item['since']), ('decision:t1:f3', NOW - 540))
         self.assertIn('Which colour should the button be?', item['summary'])
-        self.assertEqual(item['action'], 'crew-shane decide t1 --response "your answer"')
+        self.assertEqual(item['action'], 'crew-chief decide t1 --response "your answer"')
 
     def test_a_review_return_reads_as_one(self):
         t = task('t1', decision='Review requires an owner decision: SUBSTANCE: the test is missing.')
@@ -94,23 +94,23 @@ class NeedsShaneKinds(unittest.TestCase):
         t = task('t1', failed=2, decision='Failure budget exhausted: SUBSTANCE: wrong file.', parent='t0', sender='claude-room')
         item = self.only(snapshot([t], history=[event('t1', 300)]), 'stopped')
         self.assertEqual(item['id'], 'stopped:t1:f3')
-        self.assertIn('crew-shane reinstate t1', item['action']); self.assertIn('--refund', item['action'])
+        self.assertIn('crew-chief reinstate t1', item['action']); self.assertIn('--refund', item['action'])
         for status in ('done', 'cancelled'):
             self.assertEqual(self.needs(snapshot([dict(t, status=status)])), [])
 
-    def test_a_question_note_for_shane_is_listed_until_claude_room_or_keeper_cites_it(self):
-        q = note(900, 'vesper', 'QUESTION vesper to claude-room, for Shane: may I take the second review?')
+    def test_a_question_note_for_chief_is_listed_until_claude_room_or_keeper_cites_it(self):
+        q = note(900, 'vesper', 'QUESTION vesper to claude-room, for Chief: may I take the second review?')
         item = self.only(snapshot(notes=[q]), 'question')
         self.assertEqual((item['id'], item['since']), ('question:900', q['timestamp']))
-        self.assertIn('crew-shane note orchestra "answering #900: your answer"', item['action'])
+        self.assertIn('crew-chief note orchestra "answering #900: your answer"', item['action'])
         # another worker citing it does not answer it; #9001 is not #900
         still = [q, note(901, 'ferrule', 'I agree with #900.'), note(902, 'claude-room', 'Ruling on #9001.')]
         self.only(snapshot(notes=still), 'question')
         for answerer in ('claude-room', 'keeper'):
             self.assertEqual(self.needs(snapshot(notes=[q, note(903, answerer, 'RULING answering #900: yes.')])), [])
 
-    def test_a_question_only_names_shane_in_its_first_line(self):
-        q = note(900, 'vesper', 'QUESTION vesper to claude-room: which branch?\nShane said earlier it was main.', 10)
+    def test_a_question_only_names_chief_in_its_first_line(self):
+        q = note(900, 'vesper', 'QUESTION vesper to claude-room: which branch?\nChief said earlier it was main.', 10)
         self.assertEqual(self.needs(snapshot(notes=[q])), [])
 
     def test_a_seat_with_no_key_and_open_work_is_listed_and_one_without_work_is_not(self):
@@ -132,7 +132,7 @@ class NeedsShaneKinds(unittest.TestCase):
         self.assertEqual(self.needs(snapshot([helper], history=[event('t1', 29)])), [])
         item = self.only(snapshot([helper], history=[event('t1', 31)]), 'slow')
         self.assertEqual(item['id'], 'slow:t1:f3')
-        self.assertIn('claude-room', item['summary']); self.assertIn('crew-shane decide t1', item['action'])
+        self.assertIn('claude-room', item['summary']); self.assertIn('crew-chief decide t1', item['action'])
         q = note(950, 'astra-room', 'QUESTION astra-room to claude-room: which file?', 29)
         self.assertEqual(self.needs(snapshot(notes=[q])), [])
         item = self.only(snapshot(notes=[dict(q, timestamp=NOW - 31 * 60)]), 'slow')
@@ -142,7 +142,7 @@ class NeedsShaneKinds(unittest.TestCase):
 
     def test_kinds_come_in_order_and_oldest_first(self):
         snap = snapshot([task('t2'), task('t1'), task('t9', failed=2)],
-                        notes=[note(900, 'vesper', 'QUESTION for Shane: one?')],
+                        notes=[note(900, 'vesper', 'QUESTION for Chief: one?')],
                         history=[event('t2', 5), event('t1', 50), event('t9', 1)],
                         stop={'active': True, 'by': 'keeper', 'at': NOW, 'reason': 'Now.'})
         self.assertEqual([i['id'] for i in self.needs(snap)],
@@ -151,8 +151,8 @@ class NeedsShaneKinds(unittest.TestCase):
 
 class NeedsResolutionCitations(unittest.TestCase):
     """Only visible, later resolutions by an accepted answerer close a QUESTION."""
-    def question(self, seq=1377, shane=False):
-        return note(seq, 'dot', 'QUESTION for ' + ('Shane' if shane else 'claude-room') + ': which file?', 40)
+    def question(self, seq=1377, chief=False):
+        return note(seq, 'dot', 'QUESTION for ' + ('Chief' if chief else 'claude-room') + ': which file?', 40)
 
     def resolution(self, **changes):
         return dict({'seq': 1388, 'task_id': 't1', 'kind': 'task_resolve_decision',
@@ -160,14 +160,14 @@ class NeedsResolutionCitations(unittest.TestCase):
                     **changes)
 
     def items(self, question=None, **resolution):
-        return needs_module().needs_shane(snapshot(notes=[question or self.question()],
+        return needs_module().needs_chief(snapshot(notes=[question or self.question()],
                                                   history=[self.resolution(**resolution)]))
 
     def test_later_orchestrator_resolution_clears_slow_question(self):
         self.assertEqual(self.items(), [])
 
-    def test_later_keeper_reinstatement_clears_shane_question(self):
-        self.assertEqual(self.items(self.question(shane=True), kind='task_reinstate', actor='keeper'), [])
+    def test_later_keeper_reinstatement_clears_chief_question(self):
+        self.assertEqual(self.items(self.question(chief=True), kind='task_reinstate', actor='keeper'), [])
 
     def test_both_resolution_kinds_accept_both_answerers(self):
         for kind in ('task_resolve_decision', 'task_reinstate'):
@@ -182,7 +182,7 @@ class NeedsResolutionCitations(unittest.TestCase):
         for seq in (1376, 1377):
             self.assertEqual([i['id'] for i in self.items(seq=seq)], ['slow:note:1377'])
         snap = snapshot(notes=[self.question()], history=[self.resolution(), self.resolution(seq=1376)])
-        self.assertEqual(needs_module().needs_shane(snap), [])
+        self.assertEqual(needs_module().needs_chief(snap), [])
 
     def test_citation_must_name_the_exact_number(self):
         for detail in ('Ruling #13.', 'Ruling #1378.', 'Ruling #13770.', 'Ruling #13771.'):
@@ -199,50 +199,50 @@ class NeedsResolutionCitations(unittest.TestCase):
         e = self.resolution()
         del e['detail']
         e['decision_response'] = 'Ruling #1377.'
-        self.assertEqual([i['id'] for i in needs_module().needs_shane(
+        self.assertEqual([i['id'] for i in needs_module().needs_chief(
             snapshot(notes=[self.question()], history=[e]))], ['slow:note:1377'])
 
     def test_uses_snapshot_owner_and_does_not_mutate_snapshot(self):
-        snap = snapshot(notes=[self.question(shane=True)], history=[self.resolution(actor='actual-owner')])
+        snap = snapshot(notes=[self.question(chief=True)], history=[self.resolution(actor='actual-owner')])
         snap['authorities'][0]['owner'] = 'actual-owner'
         before = copy.deepcopy(snap)
-        self.assertEqual(needs_module().needs_shane(snap), [])
+        self.assertEqual(needs_module().needs_chief(snap), [])
         self.assertEqual(snap, before)
         snap['history'][0]['actor'] = 'keeper'
-        self.assertEqual([i['id'] for i in needs_module().needs_shane(snap)], ['question:1377'])
+        self.assertEqual([i['id'] for i in needs_module().needs_chief(snap)], ['question:1377'])
 
     def test_only_visible_notes_and_history_are_considered(self):
         snap = snapshot(notes=[self.question()])
         snap['tasks'] = [dict(task('t1', status='delivered'), decision_response='Ruling #1377.')]
-        self.assertEqual([i['id'] for i in needs_module().needs_shane(snap)], ['slow:note:1377'])
+        self.assertEqual([i['id'] for i in needs_module().needs_chief(snap)], ['slow:note:1377'])
         snap['notes'] = []
         snap['history'] = [self.resolution()]
-        self.assertEqual(needs_module().needs_shane(snap), [])
+        self.assertEqual(needs_module().needs_chief(snap), [])
 
 
-class NeedsShaneIdsAndSecrets(unittest.TestCase):
+class NeedsChiefIdsAndSecrets(unittest.TestCase):
     def busy(self):
         seat = person('ferrule', key_active=False)
         return snapshot([task('t1'), task('t2', parent='t0', sender='claude-room'), task('t3', failed=2),
                          task('t4', status='claimed', recipient='ferrule')],
-                        notes=[note(900, 'vesper', 'QUESTION for Shane: one?'), note(901, 'hermes', 'QUESTION: two?', 40)],
+                        notes=[note(900, 'vesper', 'QUESTION for Chief: one?'), note(901, 'hermes', 'QUESTION: two?', 40)],
                         history=[event('t1', 5), event('t2', 45), event('t3', 5), event('t4', 5)], participants=[seat],
                         stop={'active': True, 'by': 'keeper', 'at': NOW - 5, 'reason': 'Now.'})
 
     def test_every_kind_at_once_and_the_ids_hold_still(self):
         needs = needs_module()
         snap = self.busy()
-        first = needs.needs_shane(snap)
+        first = needs.needs_chief(snap)
         self.assertEqual(sorted({i['kind'] for i in first}), sorted(needs.KIND_ORDER))
-        self.assertEqual(needs.needs_shane(copy.deepcopy(snap)), first)
+        self.assertEqual(needs.needs_chief(copy.deepcopy(snap)), first)
         later = dict(copy.deepcopy(snap), server_time=NOW + 600)              # ten minutes on, nothing changed
-        self.assertEqual([i['id'] for i in needs.needs_shane(later)], [i['id'] for i in first])
+        self.assertEqual([i['id'] for i in needs.needs_chief(later)], [i['id'] for i in first])
         self.assertEqual(len({i['id'] for i in first}), len(first))
 
     def test_a_new_episode_gets_a_new_id(self):
         needs = needs_module()
-        before = needs.needs_shane(snapshot([task('t1', fence=3)]))[0]['id']
-        after = needs.needs_shane(snapshot([task('t1', fence=7)]))[0]['id']
+        before = needs.needs_chief(snapshot([task('t1', fence=3)]))[0]['id']
+        after = needs.needs_chief(snapshot([task('t1', fence=7)]))[0]['id']
         self.assertNotEqual(before, after)
 
     def test_nothing_secret_reaches_any_field(self):
@@ -255,7 +255,7 @@ class NeedsShaneIdsAndSecrets(unittest.TestCase):
             n['body'] = n['body'] + ' ' + leak
         snap['stop']['reason'] = leak
         snap['participants'][1]['label'] = leak
-        items = needs.needs_shane(snap)
+        items = needs.needs_chief(snap)
         self.assertEqual(len(items), 7)
         text = json.dumps(items)
         for secret in (KEY, 'credential', '.runtime', 'claude-code-credential.json'):
@@ -305,10 +305,10 @@ class BoardAndCrew(unittest.TestCase):
             self.assertEqual(code, 0, err)
         return tid
 
-    def test_crew_needs_exits_0_when_nothing_needs_shane(self):
+    def test_crew_needs_exits_0_when_nothing_needs_chief(self):
         room = self.start_room()
         code, out, err = self.cli(room, 'keeper', 'needs', json_mode=False)
-        self.assertEqual((code, out.strip()), (0, 'Nothing needs Shane.'), err)
+        self.assertEqual((code, out.strip()), (0, 'Nothing needs Chief.'), err)
         code, out, err = self.cli(room, 'keeper', 'needs')
         self.assertEqual((code, json.loads(out)), (0, []), err)
 
@@ -318,12 +318,12 @@ class BoardAndCrew(unittest.TestCase):
         code, out, err = self.cli(room, 'keeper', 'needs')
         self.assertEqual(code, 2, err)
         items = json.loads(out)
-        self.assertEqual([(i['kind'], i['action']) for i in items], [('decision', 'crew-shane decide ' + tid + ' --response "your answer"')])
+        self.assertEqual([(i['kind'], i['action']) for i in items], [('decision', 'crew-chief decide ' + tid + ' --response "your answer"')])
         self.assertEqual(items, self.client(room, 'keeper').state()['needs'])
         code, out, err = self.cli(room, 'keeper', 'needs', json_mode=False)
         self.assertEqual(code, 2, err)
-        self.assertIn('Needs Shane: 1 item(s)', out); self.assertIn('[decision] since ', out); self.assertIn(' CT  ', out)
-        self.assertIn('do: crew-shane decide ' + tid, out)
+        self.assertIn('Needs Chief: 1 item(s)', out); self.assertIn('[decision] since ', out); self.assertIn(' CT  ', out)
+        self.assertIn('do: crew-chief decide ' + tid, out)
 
     def test_the_board_state_carries_needs_and_key_active(self):
         room = self.start_room(selected=['crew-worker-a', 'crew-reviewer'])
@@ -411,7 +411,7 @@ class BoardAndCrew(unittest.TestCase):
                             'week': {'runs': 2, 'seconds': 4000.0, 'prompt_tokens': 300, 'output_tokens': 50}}], 'skipped': 1}
         seen = self.views({'calm-owner': calm['keeper'], 'calm-worker': calm['crew-worker-a'], 'busy-owner': busy}, usage)
         self.assertEqual((seen['calm-owner']['empty_hidden'], seen['calm-owner']['empty']), (False, 'Nothing needs you.'))
-        self.assertEqual((seen['calm-worker']['empty_hidden'], seen['calm-worker']['empty']), (False, 'Nothing needs Shane.'))
+        self.assertEqual((seen['calm-worker']['empty_hidden'], seen['calm-worker']['empty']), (False, 'Nothing needs Chief.'))
         self.assertEqual(seen['calm-owner']['items'], [])
         owner = seen['busy-owner']
         self.assertTrue(owner['empty_hidden'])

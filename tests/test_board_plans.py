@@ -406,7 +406,7 @@ class ApproveTests(BoardPlanBase):
         seen = self.listing_entry(data, 'plans', 'bp-plan/PLAN.json')['sha256']
         status, body, _ = b.approve('bp-plan/PLAN.json', 'f' * 64, 'bp-plan')
         self.assertEqual((status, body['error']), (409, 'state'))
-        # The file changed after Shane looked at it: the hash he saw no longer matches.
+        # The file changed after Chief looked at it: the hash he saw no longer matches.
         self.write('bp-plan', 'PLAN.json', plan_doc(title='Swapped after viewing'))
         status, body, _ = b.approve('bp-plan/PLAN.json', seen, 'bp-plan')
         self.assertEqual((status, body['error']), (409, 'state'))
@@ -1155,7 +1155,7 @@ class CarryForwardTests(BoardPlanBase):
 
     def test_rerunning_an_old_file_after_the_task_asked_again_is_sent_and_the_confirm_says_so(self):
         """The same shape without a forgery: the entry is sent to the question the task waits on now,
-        and the confirm shows that question and the note before Shane types yes."""
+        and the confirm shows that question and the note before Chief types yes."""
         self.start()
         text = 'Yes, go ahead.'
         task_id, first, seq1 = self.asked_twice(text)

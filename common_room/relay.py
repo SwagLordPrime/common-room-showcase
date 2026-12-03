@@ -67,7 +67,7 @@ assert COMMAND_ACTIONS | OWNER_ACTIONS == set(FIELDS)
 README_TEMPLATE = """# Relay folder for {actor}
 
 This folder lets a Cowork chat act as the Common Room seat "{actor}" without
-reaching the Windows room directly. A relay process on Shane's PC watches
+reaching the Windows room directly. A relay process on Chief's PC watches
 `requests/` in this folder, performs each request through the room using this
 seat's own credential, and writes the answer into `responses/`. It also keeps
 `relay-state.json` here: this seat's own scoped view of the room.

@@ -7,7 +7,7 @@ one file and never writes, creates folders or touches the network.
 
     {"protocol": "gpu-calendar/1",
      "windows": [{"days": "weekdays", "start": "11:30", "end": "12:05",
-                  "owner": "shane", "label": "GPU desk (midday)"}]}
+                  "owner": "chief", "label": "GPU desk (midday)"}]}
 
 Times are 24-hour HH:MM on the PC's local clock, America/Chicago. A window whose end is before
 its start crosses midnight: it starts on each listed day and ends the next morning. Every
@@ -21,7 +21,7 @@ from pathlib import Path
 import json, re
 
 PROTOCOL = 'gpu-calendar/1'
-OWNERS = ('batch', 'common-room', 'shane')
+OWNERS = ('batch', 'common-room', 'chief')
 MAX_BYTES = 64 * 1024
 MAX_WINDOWS = 64
 LABEL_LIMIT = 60

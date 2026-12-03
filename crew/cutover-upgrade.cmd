@@ -1,5 +1,5 @@
 @echo off
-rem Shane's one switch-over command for the Common Room upgrade. Run it from the integration tree (tree-next),
+rem Chief's one switch-over command for the Common Room upgrade. Run it from the integration tree (tree-next),
 rem never from the live tree it switches: it stops the crew, backs up, switches the live branch to the upgrade,
 rem runs the full test suite and, if anything fails, puts everything back and starts the old crew.
 rem   crew\cutover-upgrade.cmd --dry-run        rehearse on a scratch copy (touches nothing live)

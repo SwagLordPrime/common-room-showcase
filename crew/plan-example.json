@@ -22,7 +22,7 @@
       "key": "reserve",
       "to": "claude-room",
       "title": "Reserve: new work inside this plan",
-      "body": "Orchestrator reserve. When Shane's updates add work that fits this plan, delegate it as helper tasks under this task instead of writing a new plan. Helpers may read only the files named here.\nINPUT: Artifacts/astra-review-2026-09-21/ASTRA/LOCAL_MODEL_WORK_QUEUE_2026-09-21.md",
+      "body": "Orchestrator reserve. When Chief's updates add work that fits this plan, delegate it as helper tasks under this task instead of writing a new plan. Helpers may read only the files named here.\nINPUT: Artifacts/astra-review-2026-09-21/ASTRA/LOCAL_MODEL_WORK_QUEUE_2026-09-21.md",
       "acceptance": "Every helper under it accepted or cancelled; the report lists what was added and why.",
       "reserve": true
     }
