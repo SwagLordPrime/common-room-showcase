@@ -12,7 +12,7 @@ All its real tests, on this public copy, re-run December 22, 2026. The other 130
 
 ## How a job runs
 
-<picture><source media="(max-width: 600px)" srcset="docs/how-a-job-runs-phone.png"><img src="docs/how-a-job-runs.png" width="100%" alt="How a job runs. Plan: I approve it, once. Build: One agent, on its own branch. Gate: Do the lines it cites exist? Check: A different agent. Live: I switch it live. Strike 1: A real problem goes back. Strike 2: It stops until I restart it. The steps in red are mine: Plan, Live and Strike 2."></picture>
+<picture><source media="(max-width: 600px)" srcset="docs/how-a-job-runs-phone.png"><img src="docs/how-a-job-runs.png" width="100%" alt="How a job runs. Plan: I approve it, once. Build: One agent, on its own branch. Gate: Do the files it names exist? Check: A different agent. Live: I switch it live. Strike 1: A real problem goes back. Strike 2: It stops until I restart it. The steps in red are mine: Plan, Live and Strike 2."></picture>
 
 The steps in red are mine. The rest belong to agents.
 
