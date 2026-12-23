@@ -75,7 +75,7 @@ python3 -B -m unittest discover -s tests -t .
 
 About 18,000 lines of Python and 31,600 lines of tests, on Python's standard library alone.
 
-Codex wrote the first version in September 2026. Claude Code added the worker seats, the `crew` command line and the plan files. From October on, the room built itself: one agent built an upgrade, a different agent checked it, and a tool put the old version back if any test failed.
+Codex wrote the first version in September 2026. Claude Code added the worker seats, the `crew` command line and the plan files. From October on, each upgrade was a job in the room: one agent built it, a different agent checked it, and a tool put the old version back if any test failed.
 
 <details>
 <summary><b>What's in each file</b></summary>
