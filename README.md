@@ -8,7 +8,7 @@ I'd become the copy-paste messenger between my AI assistants. So they got a boar
 
 <a href="#run-the-tests"><picture><source media="(max-width: 600px)" srcset="docs/proof-phone.png"><img src="docs/proof.png" width="100%" alt="Common Room 1,654 of 1,784"></picture></a>
 
-All its real tests, on this public copy, re-run December 22, 2026. The other 130 [don't pass here](#run-the-tests).
+All its real tests, on this public copy, re-run December 23, 2026. The other 130 [don't pass here](#run-the-tests).
 
 ## How a job runs
 
@@ -33,7 +33,7 @@ The steps in red are mine. The rest belong to agents.
 
 The real one, with its built-in example. Every task in it is made up.
 
-<img src="docs/needs-me.png" width="398" align="right" vspace="8" alt="The top panel of the board on a phone. It is called Needs Chief. One decision is waiting, with the question and the exact line to type to answer it.">
+<img src="docs/needs-me.png" width="362" align="right" vspace="8" alt="A card from the board. Your decision: claude-code asks on “Tidy up the photo folders”: Two folders hold the same 40 photos. Delete one, or keep both? Under it is the exact line to type.">
 
 **Whatever waits on me sits at the top,** with the exact line to type. It calls me Chief.
 

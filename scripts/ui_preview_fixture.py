@@ -70,10 +70,10 @@ def main(connection):
     t = intake('Check the video export settings', 'Compare the two export presets in the notes.', 'ferrule')
     finish(t, 'ferrule', 'Preset B keeps chapter markers; preset A does not (fictional preview).')
     s.execute(people['tinker'], 'review', {'task_id': t, 'accepted': True, 'note': 'Checked both presets against the notes. Accepted.'}, rid('review'))
-    t = intake('Pick the Jellyfin library layout', 'Movies and shows: one folder or two?', 'astra-room')
-    fence = claim(t, 'astra-room')
-    s.execute(people['astra-room'], 'wait_decision', {'task_id': t, 'fence': fence,
-                                                      'question': 'One library folder for movies and shows, or two separate folders?'}, rid('ask'))
+    t = intake('Tidy up the photo folders', 'Find the photos that are saved twice.', 'claude-code')
+    fence = claim(t, 'claude-code')
+    s.execute(people['claude-code'], 'wait_decision', {'task_id': t, 'fence': fence,
+                                                       'question': 'Two folders hold the same 40 photos. Delete one, or keep both?'}, rid('ask'))
     for who, body in (('claude-room', 'CHIEF UPDATE: finance plan can wait until the gym build lands.'),
                       ('local-b', 'Picked up the gym questions task; drafting now.'),
                       ('tinker', 'QUESTION: should reviews cite line numbers for Markdown tables too?')):
