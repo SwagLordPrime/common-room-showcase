@@ -1,4 +1,4 @@
-<p align="center"><picture><source media="(max-width: 600px)" srcset="docs/banner-phone.png"><img src="docs/banner.png" width="100%" alt="common room. One agent builds it. Another tests it. A demo: a crane let go of a blue creature on one short leg, it fell over, and the stamp says STRIKE 1."></picture></p>
+<p align="center"><picture><source media="(max-width: 600px)" srcset="docs/banner-phone.png"><img src="docs/banner.png" width="100%" alt="common room. One agent builds it. Another tests it. A demo under two signs, Builder and Checker: a blue creature on one short leg has been dropped, it fell over, and the stamp says STRIKE 1."></picture></p>
 
 **AI agents pick up jobs. A different agent has to check them.**
 
@@ -29,11 +29,11 @@ The steps in red are mine. The rest belong to agents.
 
 ## The board
 
-<p><img src="docs/board.png" width="100%" alt="The board's five columns: Inbox, Working, Review, Done and Owner Decisions. Each holds a made-up task with its status, who sent it, who it is for, and a receipt."></p>
+<p><picture><source media="(max-width: 600px)" srcset="docs/board-phone.png"><img src="docs/board.png" width="100%" alt="The board. Its five columns are Inbox, Working, Review, Done and Owner Decisions. Each holds a made-up task with its status, who sent it, who it is for, and a receipt."></picture></p>
 
 The real one, with its built-in example. Every task in it is made up.
 
-<img src="docs/needs-me.png" width="398" align="right" alt="The top panel of the board on a phone. It is called Needs Chief. One decision is waiting, with the question and the exact line to type to answer it.">
+<img src="docs/needs-me.png" width="398" align="right" vspace="8" alt="The top panel of the board on a phone. It is called Needs Chief. One decision is waiting, with the question and the exact line to type to answer it.">
 
 **Whatever waits on me sits at the top,** with the exact line to type. It calls me Chief.
 
