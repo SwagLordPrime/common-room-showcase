@@ -1,9 +1,13 @@
-# Case study: the Common Room
+# Case study: Common Room
 
-**The job:** get several AI assistants to work together without me carrying messages between them.<br>
-**My part:** the rules, the roles, what would prove each upgrade works, and a yes or no on every plan. AI assistants drafted the plans with me.<br>
-**Their part:** OpenAI Codex and Claude Code wrote the code and the tests.<br>
-**When:** it ran on my PC from September to early December 2026, with breaks. It's off now.
+I wanted several AI assistants to work together without me carrying messages between them.
+
+<table>
+<tr><th align="left">My part</th><td>The rules, the roles, what would prove each upgrade works, and a yes or no on every plan</td></tr>
+<tr><th align="left">The agents' part</th><td>Codex and Claude Code wrote the code and the tests. AI assistants drafted the plans with me</td></tr>
+<tr><th align="left">Built with</th><td>Python, SQLite and plain JavaScript</td></tr>
+<tr><th align="left">State</th><td>Off for now. It ran on my PC from September to early December 2026, with breaks</td></tr>
+</table>
 
 ## The problem
 
@@ -11,7 +15,7 @@ By late summer 2026 I had several AI assistants going at once: Claude Code, Code
 
 - I was the messenger, copying results from one chat window into another.
 - Nobody could tell who was working on what, so work got done twice or not at all.
-- When an assistant said “done”, I took its word for it.
+- When an assistant said "done", I took its word for it.
 - When a chat closed, what it knew went with it.
 
 ## What I decided
@@ -20,13 +24,11 @@ By late summer 2026 I had several AI assistants going at once: Claude Code, Code
 
 **Whoever built it can't accept it.** Someone else has to, and the code enforces that.
 
-**Being wrong has a price, and it's small.** A real rejection costs the builder a strike. Two strikes stop the job until I restart it. Paperwork slips are free the first couple of times. If my own brief caused the problem, I can refund the strike.
+**Being wrong has a price, and it's small.** A real rejection costs the builder a strike. Two strikes stop the job until I restart it.
 
-**A machine checks the paperwork before anyone reads it.** It checks that the files and lines a report cites exist. If the job asks, it also wants proof that the new test failed before the fix and passed after. An agent can skip this only by writing why, and the reviewer sees it.
+**A machine checks the report before anyone reads it.** The files and lines it cites have to exist. An agent can skip this only by writing why, and the reviewer sees it.
 
 **What needs me goes to the top.** Anything waiting on my decision sits in one panel, with the exact line to type.
-
-**I can stop all of it.** I type STOP and every agent in the room pauses. Nothing gets cancelled.
 
 ## How it was built
 
@@ -36,15 +38,15 @@ By late summer 2026 I had several AI assistants going at once: Claude Code, Code
 
 ## What went wrong
 
-**“Done” was taken as done.** Nobody had checked. That's why “whoever built it can't accept it” is a rule in the code.
+**"Done" was taken as done.** Nobody had checked. That's why "whoever built it can't accept it" is a rule in the code.
 
 **Reports cited files and lines that weren't there.** They still read well, which is the problem. Now a gate checks for that before a reviewer sees it.
 
-**The checking got bigger than the work.** At one point the tests and reviews took more effort than the thing being built. I cut it back. Anything that can be undone gets one test run and one review. Only what can't be undone gets a second review: money, backups, my home server.
+**The checking got bigger than the work.** At one point the tests and reviews took more effort than the thing being built. I cut it back. Now anything that can be undone gets one test run and one review. Only what can't be undone gets a second review: money, backups, my home server.
 
 ## What it taught me
 
-“Done” should mean that someone other than the builder checked it against something written down.
+"Done" should mean that someone other than the builder checked it against something written down.
 
 ## What it can't do
 
@@ -52,6 +54,4 @@ By late summer 2026 I had several AI assistants going at once: Claude Code, Code
 - **It isn't for a team.** It was built for one person and one Windows PC.
 - **It doesn't run itself.** It's built around one person making the calls. When I stop, it stops.
 
-## Try it
-
-[One command](README.md#try-it-in-a-minute) starts a made-up room you can click around in. It needs Python 3.12 or newer and nothing else.
+[Try it in a minute](README.md#try-it-in-a-minute) · [Run the tests](README.md#run-the-tests) · [All my builds](https://swaglordprime.github.io)
