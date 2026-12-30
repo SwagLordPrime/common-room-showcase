@@ -6,8 +6,8 @@
   --f-kanji:'Noto Serif JP','Yu Mincho','Hiragino Mincho ProN','MS Mincho',serif;
   --f-mono:'Share Tech Mono',ui-monospace,Consolas,'Courier New',monospace;
 }
-/* Common Room · the MyLife T4 "Emergency Broadcast" look (A7B, slice 1: look only).
-   The block above is the hub's mylife.css :root, byte for byte (DESIGN_SYSTEM_T4_2026-10-22.md wins over T4).
+/* Common Room · the Wyrd T4 "Emergency Broadcast" look (A7B, slice 1: look only).
+   The block above is the hub's wyrd.css :root, byte for byte (DESIGN_SYSTEM_T4_2026-10-22.md wins over T4).
    Loopback board with a strict CSP: the three fonts are the hub's own woff2 copies served by this board
    (font-src 'self'); no image, no inline style, no web font service. Dark only. Radius 0, no shadows, no glow;
    the only gradients are the scanlines and the hazard stripes. */

@@ -549,7 +549,7 @@ function renderPlans(data){
 
 $('plans-refresh').onclick=()=>{$('plans-result').replaceChildren();loadPlans();};
 
-// Effects switch (A7B, display only): the MyLife v3 look's scanlines, hazard march and masthead kanji glitch
+// Effects switch (A7B, display only): the Wyrd v3 look's scanlines, hazard march and masthead kanji glitch
 // run only under html.fx-on. On by default; the choice is kept in localStorage commonroom.effects.
 // The device's reduced-motion setting stops every animation in board.css.
 (()=>{try{
