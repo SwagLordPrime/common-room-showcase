@@ -6,7 +6,7 @@ I wanted several AI assistants to work together without me carrying messages bet
 <tr><th align="left">My part</th><td>The rules, the roles, what would prove each upgrade works, and a yes or no on every plan</td></tr>
 <tr><th align="left">The agents' part</th><td>Codex and Claude Code wrote the code and the tests. AI assistants drafted the plans with me</td></tr>
 <tr><th align="left">Built with</th><td>Python, SQLite and plain JavaScript</td></tr>
-<tr><th align="left">State</th><td>Off for now. It ran on my PC from September to early December 2026, with breaks</td></tr>
+<tr><th align="left">State</th><td>Finished. It ran on my own PC from September to December 2026, with breaks</td></tr>
 </table>
 
 ## The problem

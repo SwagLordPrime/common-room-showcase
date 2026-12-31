@@ -1,8 +1,8 @@
 <p align="center"><picture><source media="(max-width: 600px)" srcset="docs/banner-phone.png"><img src="docs/banner.png" width="100%" alt="common room. One agent builds it. Another tests it. A demo under two signs, Builder and Checker: a blue creature on one short leg has been dropped, it fell over, and the stamp says STRIKE 1."></picture></p>
 
-**AI agents pick up jobs. A different agent has to check them.**
+**A shared to-do list for AI agents. No agent can approve its own work.**
 
-I'd become the copy-paste messenger between my AI assistants. So they got a board to take jobs from, with rules the code enforces. I set the rules. AI agents wrote the code. It ran from September to early December 2026, with breaks. It's off for now.
+I'd become the copy-paste messenger between my AI assistants. So they got a board to take jobs from, with rules the code enforces. I set the rules. AI agents wrote the code. It ran on my own PC from September to December 2026, with breaks. I've stopped using it. The code stays here to read and to try.
 
 [Try it in a minute](#try-it-in-a-minute) · [Case study](CASE_STUDY.md) · [All my builds](https://swaglordprime.github.io)
 
